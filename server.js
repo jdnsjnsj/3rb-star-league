@@ -145,7 +145,7 @@ function pump() {
   }
   if (sync.waiting.length) setTimeout(pump, Math.max(50, sync.pausedUntil - now, 1000 / cfg.maxRps));
 }
-async function doFetch(pathPart) {
+async function doFetch(pathPart, attempt = 0) {
   if (MOCK) return mockApi(pathPart);
   if (!cfg.apiToken) throw Object.assign(new Error('NO_TOKEN'), { status: 500 });
   sync.reqs.push(Date.now()); if (sync.reqs.length > 2000) sync.reqs.splice(0, 1000);
@@ -155,10 +155,15 @@ async function doFetch(pathPart) {
   });
   if (res.ok) { sync.lastOkAt = Date.now(); return res.json(); }
   const body = (await res.text()).slice(0, 200);
+  if ((res.status === 403 || res.status >= 500) && attempt < 2) {     // أحيانًا البروكسي يرفض مرة ويقبل بعدها: نعيد المحاولة
+    console.log('[retry]', res.status, pathPart, body);
+    await new Promise(r => setTimeout(r, 700 * (attempt + 1)));
+    return doFetch(pathPart, attempt + 1);
+  }
   const code = { 404: 'NOT_FOUND', 403: 'BAD_TOKEN', 429: 'RATE_LIMIT', 503: 'MAINTENANCE' }[res.status] || 'API_' + res.status;
   if (res.status === 429) sync.pausedUntil = Date.now() + 10e3;      // تجاوزنا الحد: نوقف الطابور 10 ثواني
   if (res.status === 503) sync.pausedUntil = Date.now() + 60e3;      // صيانة: نوقف دقيقة
-  if (res.status === 403) console.log('[403]', body);
+  if (res.status === 403) console.log('[403]', pathPart, body);
   sync.errors++; sync.lastError = code; sync.lastErrorAt = Date.now();
   throw Object.assign(new Error(code), { status: res.status });
 }
@@ -292,7 +297,7 @@ function syncInfo() {
   return {
     queue: sync.waiting.length + sync.running, due: ps.filter(p => (p.nextCheckAt || 0) <= now).length,
     perMin: sync.reqs.filter(t => now - t < 60e3).length, lastSync, lastOkAt: sync.lastOkAt,
-    paused: now < sync.pausedUntil, error: now - sync.lastErrorAt < 5 * 60e3 ? sync.lastError : '',
+    paused: now < sync.pausedUntil, error: now - sync.lastErrorAt < 5 * 60e3 && now - sync.lastOkAt > 3 * 60e3 ? sync.lastError : '',
     rolling: !!rolling
   };
 }
