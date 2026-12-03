@@ -120,8 +120,8 @@ async function refreshAll() {
           const delta = d.trophies - pl.current;
           Object.assign(pl, { name: d.name, club: d.club, icon: d.icon, current: d.trophies });
           pl.gained = pl.current - pl.baseline;
-          if (delta > 0) {
-            pl.lastGainAt = Date.now();
+          if (delta !== 0) {
+            if (delta > 0) pl.lastGainAt = Date.now();
             state.feed.unshift({ tag, name: pl.name, delta, at: Date.now() });
           }
           changed = true;
