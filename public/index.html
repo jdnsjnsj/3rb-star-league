@@ -116,15 +116,15 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 0 30px}
   <div class="top">
     <div class="brand">
       <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3l8.6 18.2 19.9 2.5-14.6 13.7 3.8 19.7L32 47.4 14.3 57.1l3.8-19.7L3.5 23.7l19.9-2.5z" fill="#ffd21f" stroke="#061650" stroke-width="4" stroke-linejoin="round"/><path d="M32 12l5.5 11.8 12.6 1.6" fill="none" stroke="#fff6" stroke-width="3" stroke-linecap="round"/></svg>
-      <div><div class="logo" id="logo">3RB STAR</div><div class="sub"><span id="logoAr">عرب ستار</span> · دوري الكؤوس الأسبوعي</div></div>
+      <div><div class="logo" id="logo">3RB STAR</div><div class="sub"><span id="logoAr">عرب ستار</span> · دوري الكؤوس الشهري</div></div>
     </div>
-    <div class="clock"><div><small>ينتهي الأسبوع بعد</small><br><span class="live off" id="live">جاري الاتصال</span></div>
+    <div class="clock"><div><small>ينتهي الشهر بعد</small><br><span class="live off" id="live">جاري الاتصال</span></div>
       <div class="cd" id="cd"><div><b id="cdD">0</b><i>يوم</i></div><div><b id="cdH">00</b><i>ساعة</i></div><div><b id="cdM">00</b><i>دقيقة</i></div><div><b id="cdS">00</b><i>ثانية</i></div></div>
     </div>
   </div>
   <div class="stats">
     <div class="stat"><span>اللاعبين</span><b class="num" id="sPlayers">0</b></div>
-    <div class="stat"><span>كؤوس هالأسبوع</span><b class="num" id="sTotal">0</b></div>
+    <div class="stat"><span>كؤوس هالشهر</span><b class="num" id="sTotal">0</b></div>
     <div class="stat"><span>المتصدر</span><b id="sLeader">—</b></div>
   </div>
 </header>
@@ -139,7 +139,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 0 30px}
     </div>
     <div class="scroll">
       <table>
-        <thead><tr><th class="rk">#</th><th class="mv"></th><th>اللاعب</th><th class="n hide-s">البداية</th><th class="n hide-s">الحالي</th><th class="n">هالأسبوع</th></tr></thead>
+        <thead><tr><th class="rk">#</th><th class="mv"></th><th>اللاعب</th><th class="n hide-s">البداية</th><th class="n hide-s">الحالي</th><th class="n">هالشهر</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
@@ -156,7 +156,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 0 30px}
         <div><label for="dc">اسمك في الديسكورد</label><input id="dc" autocomplete="off" placeholder="مثال: falcon_99" maxlength="40" required></div>
         <button class="by" id="regBtn">سجّلني</button>
         <p class="msg" id="regMsg" role="status"></p>
-        <p class="note">تلقى الهشتاق في البروفايل تحت اسمك. الكؤوس تنحسب من لحظة تسجيلك لين نهاية الأسبوع، واللي يخسره ينقص من مجموعه.</p>
+        <p class="note">تلقى الهشتاق في البروفايل تحت اسمك. الكؤوس تنحسب من لحظة تسجيلك لين نهاية الشهر (يتصفر كل شهر يوم 25)، واللي يخسره ينقص من مجموعه.</p>
       </form>
     </section>
     <section class="card" id="feedCard" aria-labelledby="feedT">
@@ -164,7 +164,7 @@ footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 0 30px}
       <ul class="feed" id="feed"></ul>
     </section>
     <section class="card" id="histCard" aria-labelledby="histT">
-      <h2 id="histT">أبطال الأسابيع الماضية</h2>
+      <h2 id="histT">أبطال الشهور الماضية</h2>
       <ul class="hist" id="hist"></ul>
     </section>
   </aside>
@@ -250,7 +250,7 @@ function setLive(on, txt) { $('live').className = 'live' + (on ? '' : ' off'); $
 
 function renderHist(h) {
   $('hist').innerHTML = h.length ? h.map(w => `<li><div><b>${w.top[0] ? '🏆 ' + esc(w.top[0].name) : '—'}</b><b class="num up">${w.top[0] ? sgn(w.top[0].gained) : ''}</b></div>
-    <small>أسبوع ${esc(w.id)} · ${fmt(w.players)} لاعب${w.top[1] ? ' · الثاني ' + esc(w.top[1].name) : ''}</small></li>`).join('') : '<li class="note">أول أسبوع للدوري، البطل الأول بيطلع هنا</li>';
+    <small>من ${esc(w.id)} · ${fmt(w.players)} لاعب${w.top[1] ? ' · الثاني ' + esc(w.top[1].name) : ''}</small></li>`).join('') : '<li class="note">أول شهر للدوري، البطل الأول بيطلع هنا</li>';
 }
 
 // ───── الاتصال بالسيرفر ─────
