@@ -23,8 +23,10 @@ const cfg = Object.assign({
   adminPassword: 'change-me',
   discordInvite: ''
 }, readJSON(path.join(ROOT, 'config.json'), {}));
+
 if (process.env.PORT) cfg.port = +process.env.PORT;
 if (process.env.BS_TOKEN) cfg.apiToken = process.env.BS_TOKEN;
+cfg.apiToken = String(cfg.apiToken || '').replace(/["'\s]/g, '');
 if (process.env.ADMIN_PASSWORD) cfg.adminPassword = process.env.ADMIN_PASSWORD;
 const MOCK = process.env.MOCK === '1' || cfg.mock === true;
 
