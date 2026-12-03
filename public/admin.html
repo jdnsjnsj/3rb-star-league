@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة الدوري</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b2470;--panel:#173fa8;--edge:#061650;--mute:#b9c8ff;--y:#ffd21f;--g:#3fe47f;--r:#ff5d6c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 Cairo,sans-serif;padding:20px max(3vw,12px)}
+.box{max-width:900px;margin:0 auto;display:grid;gap:16px}
+h1,h2{font-family:Lalezar;font-weight:400;margin:0}
+.card{background:var(--panel);border:3px solid var(--edge);border-radius:18px;box-shadow:0 5px 0 var(--edge);padding:16px;display:grid;gap:10px}
+input{font:700 16px Cairo;color:#fff;background:var(--edge);border:2px solid #2d5be0;border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+button{font:800 15px Cairo;min-height:44px;border-radius:12px;padding:8px 14px;cursor:pointer;border:3px solid var(--edge);box-shadow:0 3px 0 var(--edge);background:var(--y);color:var(--edge)}
+button.red{background:var(--r);color:#fff}button.blue{background:#1d4cc4;color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 160px}
+.msg{font-weight:800;min-height:1.5em;margin:0}.ok{color:var(--g)}.err{color:var(--r)}
+.scroll{overflow-x:auto;max-height:60vh}
+table{width:100%;border-collapse:collapse;font-weight:700;font-size:14px}
+th,td{padding:8px;border-bottom:2px solid #ffffff12;text-align:start;white-space:nowrap}
+th{color:var(--mute);position:sticky;top:0;background:var(--edge)}
+td button{min-height:34px;padding:2px 10px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>لوحة إدارة الدوري</h1>
+  <form class="card" id="login">
+    <label for="pw">كلمة سر المشرف (من config.json)</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <button>دخول</button>
+    <p class="msg" id="lm"></p>
+  </form>
+  <div id="panel" hidden style="display:grid;gap:16px">
+    <div class="card">
+      <h2>التحكم</h2>
+      <div class="row">
+        <button class="blue" id="tog"></button>
+        <button class="blue" id="ref">حدّث الكؤوس الحين</button>
+        <button class="red" id="reset">أنهِ الأسبوع وابدأ جديد</button>
+      </div>
+      <p class="msg" id="pm"></p>
+    </div>
+    <div class="card">
+      <h2 id="cnt">اللاعبين</h2>
+      <input id="q" placeholder="بحث">
+      <div class="scroll"><table><thead><tr><th>اللاعب</th><th>الهشتاق</th><th>ديسكورد</th><th>هالأسبوع</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+  </div>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pw = '', st = null, armed = null;
+$('panel').style.display = 'none';
+const api = async (a, extra = {}) => (await fetch('api/admin/' + a, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw, ...extra }) })).json();
+function msg(el, t, ok) { el.className = 'msg ' + (ok ? 'ok' : 'err'); el.textContent = t; }
+async function load() {
+  st = await api('login');
+  if (st.error) return msg($('lm'), st.error);
+  $('login').style.display = 'none'; $('panel').style.display = 'grid';
+  $('tog').textContent = st.registrationOpen ? 'اقفل التسجيل' : 'افتح التسجيل';
+  draw();
+}
+function draw() {
+  const q = $('q').value.trim().toLowerCase();
+  const ps = st.players.filter(p => !q || (p.name + p.tag + p.discord).toLowerCase().includes(q)).sort((a, b) => b.g - a.g);
+  $('cnt').textContent = `اللاعبين (${st.players.length})`;
+  $('rows').innerHTML = ps.map(p => `<tr><td>${esc(p.name)}</td><td dir="ltr">#${esc(p.tag)}</td><td>${esc(p.discord)}</td><td dir="ltr">${p.g}</td><td><button class="red" data-t="${esc(p.tag)}">${armed === p.tag ? 'متأكد؟' : 'حذف'}</button></td></tr>`).join('');
+}
+$('login').addEventListener('submit', e => { e.preventDefault(); pw = $('pw').value; load().catch(() => msg($('lm'), 'ما قدرنا نوصل للسيرفر')); });
+$('q').addEventListener('input', draw);
+$('rows').addEventListener('click', async e => {
+  const t = e.target.dataset.t; if (!t) return;
+  if (armed !== t) { armed = t; return draw(); }
+  armed = null; const j = await api('remove', { tag: t });
+  msg($('pm'), j.ok ? 'انحذف #' + t : j.error, j.ok); load();
+});
+$('tog').addEventListener('click', async () => { const j = await api('toggle', { open: !st.registrationOpen }); msg($('pm'), j.registrationOpen ? 'التسجيل مفتوح' : 'التسجيل مقفل', true); load(); });
+$('ref').addEventListener('click', async e => { e.target.disabled = true; const j = await api('refresh'); e.target.disabled = false; msg($('pm'), j.ok ? 'تم التحديث' : j.error, j.ok); load(); });
+let resetArmed = false;
+$('reset').addEventListener('click', async e => {
+  if (!resetArmed) { resetArmed = true; e.target.textContent = 'اضغط مرة ثانية للتأكيد'; setTimeout(() => { resetArmed = false; e.target.textContent = 'أنهِ الأسبوع وابدأ جديد'; }, 4000); return; }
+  resetArmed = false; e.target.textContent = 'أنهِ الأسبوع وابدأ جديد';
+  const j = await api('reset-week'); msg($('pm'), j.ok ? 'بدأ أسبوع جديد وانحفظ الفايز في الأرشيف' : j.error, j.ok); load();
+});
+}
+</script>
+</body>
+</html>

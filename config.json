@@ -1,0 +1,14 @@
+{
+  "serverName": "3RB STAR",
+  "serverNameAr": "عرب ستار",
+  "port": 3000,
+  "apiToken": "",
+  "apiBase": "https://bsproxy.royaleapi.dev/v1",
+  "pollMinutes": 3,
+  "concurrency": 5,
+  "weekStartDay": 5,
+  "weekStartHour": 0,
+  "tzOffsetHours": 3,
+  "maxPlayers": 2000,
+  "adminPassword": "change-me"
+}
