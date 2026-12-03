@@ -6,6 +6,8 @@
   "apiBase": "https://bsproxy.royaleapi.dev/v1",
   "pollMinutes": 3,
   "concurrency": 5,
+  "period": "month",
+  "monthStartDay": 25,
   "weekStartDay": 5,
   "weekStartHour": 0,
   "tzOffsetHours": 3,
