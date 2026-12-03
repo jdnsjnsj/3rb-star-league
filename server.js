@@ -137,7 +137,7 @@ async function refreshAll() {
   state.feed = state.feed.slice(0, 40);
   lastPoll = Date.now(); polling = false;
   if (errors) console.log(`[poll] ${tags.length} لاعب، ${errors} أخطاء`);
-  if (changed) { save(); broadcast(); }
+  if (changed) save(); broadcast();
 }
 
 async function checkWeek() {
@@ -179,7 +179,7 @@ function broadcast() {
   const msg = `event: update\ndata: ${JSON.stringify(board())}\n\n`;
   for (const res of clients) res.write(msg);
 }
-function board() { return cache ||= publicBoard(); }
+function board() { cache ||= publicBoard(); cache.now = Date.now(); cache.lastPoll = lastPoll; return cache; }
 
 // ───────── HTTP ─────────
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json' };
