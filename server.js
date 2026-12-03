@@ -1,4 +1,5 @@
-// 3RB STAR — دوري الكؤوس الشهري
+// 3RB STAR — دوري الكؤوس الشهري (Live Match Tracking)
+// كل مباراة تنحسب من سجل المعارك (Battle Log) بقيمة trophyChange الرسمية
 // سيرفر بدون أي مكتبات خارجية: يكفي Node.js 18 أو أحدث → node server.js
 'use strict';
 const http = require('http');
@@ -14,16 +15,21 @@ const cfg = Object.assign({
   port: 3000,
   apiToken: '',
   apiBase: 'https://bsproxy.royaleapi.dev/v1',
-  pollMinutes: 3,
-  concurrency: 5,
-  weekStartDay: 5,      // 0=الأحد ... 5=الجمعة 6=السبت
+  pollMinutes: 3,          // (قديم) يُستخدم كحد أعلى لفحص اللاعبين النشطين نسبيًا
+  concurrency: 4,          // كم طلب بنفس الوقت
+  maxRps: 5,               // أقصى عدد طلبات بالثانية (Queue + Token Bucket)
+  activeSeconds: 60,       // لاعب لعب خلال آخر 30 دقيقة: نفحصه كل دقيقة
+  idleMinutes: 15,         // لاعب ما لعب من يوم: كل 15 دقيقة
+  profileMinutes: 10,      // تحديث الاسم والكؤوس الحالية (للعرض فقط)
+  weekStartDay: 5,
   weekStartHour: 0,
-  tzOffsetHours: 3,     // توقيت البحرين/السعودية
+  tzOffsetHours: 3,
+  period: 'week',
+  monthStartDay: 25,
   maxPlayers: 2000,
   adminPassword: 'change-me',
   discordInvite: ''
 }, readJSON(path.join(ROOT, 'config.json'), {}));
-
 if (process.env.PORT) cfg.port = +process.env.PORT;
 if (process.env.BS_TOKEN) cfg.apiToken = process.env.BS_TOKEN;
 cfg.apiToken = String(cfg.apiToken || '').replace(/["'\s]/g, '');
@@ -32,13 +38,19 @@ const MOCK = process.env.MOCK === '1' || cfg.mock === true;
 
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'league.json');
-fs.mkdirSync(DATA_DIR, { recursive: true });
+const MATCH_DIR = path.join(DATA_DIR, 'matches');
+fs.mkdirSync(MATCH_DIR, { recursive: true });
 
 function readJSON(f, fallback) {
   try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return fallback; }
 }
+function writeAtomic(f, data) {
+  const tmp = f + '.tmp';
+  fs.writeFileSync(tmp, data);
+  fs.renameSync(tmp, f);                             // كتابة آمنة: ما يخترب الملف لو طفى الجهاز
+}
 
-// ───────── الأسبوع ─────────
+// ───────── الفترة (أسبوع أو شهر) ─────────
 const HOUR = 3600e3, DAY = 24 * HOUR, WEEK = 7 * DAY;
 function weekBounds(now = Date.now()) {
   const off = cfg.tzOffsetHours * HOUR;
@@ -54,22 +66,58 @@ function weekBounds(now = Date.now()) {
   const back = (local.getUTCDay() - cfg.weekStartDay + 7) % 7;
   start -= back * DAY;
   if (start > now + off) start -= WEEK;
-  start -= off;                                      // نرجعها لـ UTC الحقيقي
+  start -= off;
   return { id: new Date(start + off).toISOString().slice(0, 10), startedAt: start, endsAt: start + WEEK };
 }
 
 // ───────── الحالة ─────────
 let state = readJSON(DATA_FILE, null) || { week: weekBounds(), players: {}, history: [], feed: [], registrationOpen: true };
 state.history ||= []; state.feed ||= []; state.registrationOpen ??= true;
-let lastPoll = 0, polling = false, saveTimer = null;
-
+let saveTimer = null;
 function save() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    const tmp = DATA_FILE + '.tmp';
-    fs.writeFileSync(tmp, JSON.stringify(state));
-    fs.renameSync(tmp, DATA_FILE);                    // كتابة آمنة: ما يخترب الملف لو طفى الجهاز
-  }, 300);
+  saveTimer = setTimeout(() => writeAtomic(DATA_FILE, JSON.stringify(state)), 300);
+}
+
+// سجل مباريات كل لاعب في ملف مستقل: هو المصدر الوحيد لحساب النقاط
+// { seen: [مفاتيح المباريات اللي شفناها], list: [المباريات] }
+const logs = new Map();
+const logFile = tag => path.join(MATCH_DIR, tag + '.json');
+function getLog(tag) {
+  if (!logs.has(tag)) logs.set(tag, readJSON(logFile(tag), { seen: [], list: [] }));
+  return logs.get(tag);
+}
+function saveLog(tag) {
+  const l = getLog(tag);
+  // نحتفظ بكل مباريات الفترة الحالية المحسوبة + آخر 60 مباراة غيرها، وآخر 400 مفتاح
+  const cur = state.week.id;
+  const keep = l.list.filter(m => m.counted && m.period === cur);
+  const rest = l.list.filter(m => !(m.counted && m.period === cur)).slice(-60);
+  l.list = [...rest, ...keep].sort((a, b) => a.t - b.t);
+  l.seen = l.seen.slice(-400);
+  writeAtomic(logFile(tag), JSON.stringify(l));      // نحفظ السجل قبل ما نعلن النتيجة
+}
+
+// نعيد حساب نقاط كل لاعب من سجل مبارياته (يمنع أي احتساب مكرر بعد إعادة التشغيل)
+function recompute(p) {
+  const l = getLog(p.tag), cur = state.week.id;
+  let g = 0, n = 0, w = 0, lo = 0, lastGain = null;
+  for (const m of l.list) {
+    if (!m.counted || m.period !== cur) continue;
+    g += m.tc; n++;
+    if (m.tc > 0) { w++; lastGain = m.t; } else if (m.tc < 0) lo++;
+  }
+  Object.assign(p, { gained: g, games: n, wins: w, losses: lo, lastGainAt: lastGain });
+}
+
+// ترحيل بيانات النسخة القديمة (اللي كانت تحسب بفرق الكؤوس) للنظام الجديد
+for (const p of Object.values(state.players)) {
+  if (!p.trackingSince) {
+    p.trackingSince = Math.max(state.week.startedAt, p.registeredAt || 0);
+    p.nextCheckAt = 0;
+  }
+  p.current ??= p.baseline;
+  recompute(p);
 }
 
 // ───────── الهشتاق ─────────
@@ -78,104 +126,184 @@ function normTag(t) {
   return /^[0289PYLQGRJCUV]{3,14}$/.test(t) ? t : null;
 }
 
-// ───────── Brawl Stars API ─────────
-async function fetchPlayer(tag) {
-  if (MOCK) return mockPlayer(tag);
+// ───────── طابور الطلبات (Queue + Rate Limit) ─────────
+const sync = {
+  tokens: cfg.maxRps, last: Date.now(), running: 0, waiting: [], pausedUntil: 0,
+  reqs: [], errors: 0, lastOkAt: 0, lastError: '', lastErrorAt: 0
+};
+function apiCall(pathPart) {                         // كل طلب يدخل الطابور ويطلع حسب السرعة المسموحة
+  return new Promise((resolve, reject) => { sync.waiting.push({ pathPart, resolve, reject }); pump(); });
+}
+function pump() {
+  const now = Date.now();
+  sync.tokens = Math.min(cfg.maxRps, sync.tokens + (now - sync.last) / 1000 * cfg.maxRps); sync.last = now;
+  while (sync.waiting.length && sync.running < cfg.concurrency && sync.tokens >= 1 && now >= sync.pausedUntil) {
+    sync.tokens -= 1; sync.running++;
+    const job = sync.waiting.shift();
+    doFetch(job.pathPart).then(job.resolve, job.reject).finally(() => { sync.running--; pump(); });
+  }
+  if (sync.waiting.length) setTimeout(pump, Math.max(50, sync.pausedUntil - now, 1000 / cfg.maxRps));
+}
+async function doFetch(pathPart) {
+  if (MOCK) return mockApi(pathPart);
   if (!cfg.apiToken) throw Object.assign(new Error('NO_TOKEN'), { status: 500 });
-  const res = await fetch(`${cfg.apiBase}/players/%23${tag}`, {
+  sync.reqs.push(Date.now()); if (sync.reqs.length > 2000) sync.reqs.splice(0, 1000);
+  const res = await fetch(`${cfg.apiBase}${pathPart}`, {
     headers: { Authorization: `Bearer ${cfg.apiToken}`, Accept: 'application/json' },
     signal: AbortSignal.timeout(10000)
   });
-  if (res.status === 404) throw Object.assign(new Error('NOT_FOUND'), { status: 404 });
-  if (res.status === 403) console.log('[403]', await res.clone().text());
-  if (res.status === 403) throw Object.assign(new Error('BAD_TOKEN'), { status: 403 });
-  if (res.status === 429) throw Object.assign(new Error('RATE_LIMIT'), { status: 429 });
-  if (res.status === 503) throw Object.assign(new Error('MAINTENANCE'), { status: 503 });
-  if (!res.ok) throw Object.assign(new Error('API_' + res.status), { status: res.status });
-  const p = await res.json();
+  if (res.ok) { sync.lastOkAt = Date.now(); return res.json(); }
+  const body = (await res.text()).slice(0, 200);
+  const code = { 404: 'NOT_FOUND', 403: 'BAD_TOKEN', 429: 'RATE_LIMIT', 503: 'MAINTENANCE' }[res.status] || 'API_' + res.status;
+  if (res.status === 429) sync.pausedUntil = Date.now() + 10e3;      // تجاوزنا الحد: نوقف الطابور 10 ثواني
+  if (res.status === 503) sync.pausedUntil = Date.now() + 60e3;      // صيانة: نوقف دقيقة
+  if (res.status === 403) console.log('[403]', body);
+  sync.errors++; sync.lastError = code; sync.lastErrorAt = Date.now();
+  throw Object.assign(new Error(code), { status: res.status });
+}
+
+async function fetchPlayer(tag) {
+  const p = await apiCall(`/players/%23${tag}`);
+  return { name: p.name, trophies: p.trophies, highest: p.highestTrophies, icon: p.icon?.id || null, club: p.club?.name || '' };
+}
+const fetchBattlelog = tag => apiCall(`/players/%23${tag}/battlelog`).then(r => r.items || []);
+
+// ───────── قراءة المباريات ─────────
+// "20250608T210506.000Z" → وقت
+function parseBT(s) {
+  const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})/.exec(s || '');
+  return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]) : NaN;
+}
+function toMatch(tag, it) {
+  const b = it.battle || {}, ev = it.event || {};
+  const all = [...(b.players || []), ...((b.teams || []).flat())];
+  const me = all.find(x => (x.tag || '').replace('#', '').toUpperCase() === tag);
+  const br = me?.brawler || me?.brawlers?.[0] || null;
+  const tc = typeof b.trophyChange === 'number' ? b.trophyChange : null;
   return {
-    name: p.name, trophies: p.trophies, highest: p.highestTrophies,
-    icon: p.icon?.id || null, club: p.club?.name || '', color: p.nameColor || null
+    k: `${it.battleTime}|${ev.id || 0}|${b.mode || ev.mode || ''}`,
+    t: parseBT(it.battleTime),
+    mode: b.mode || ev.mode || '', map: ev.map || '', type: b.type || '',
+    result: b.result || null, rank: b.rank ?? null, tc,
+    brawler: br ? { name: br.name, power: br.power, trophies: br.trophies } : null,
+    star: !!(b.starPlayer && (b.starPlayer.tag || '').replace('#', '').toUpperCase() === tag)
   };
 }
 
-// وضع تجريبي: لاعبين وهميين وكؤوسهم تزيد عشوائيًا
-const mockMem = {};
-const MOCK_NAMES = ['Falcon', 'صقر الشمال', 'Abood', 'ذيب', 'Nasser', 'BoSaud', 'Shadow', 'ملك الشيلي', 'Hamad', 'Spike', 'Ghost', 'فهد', 'Zizo', 'Mortis', 'K7', 'ابو فيصل', 'Turki', 'Leon', 'Rayan', 'Storm'];
-function mockPlayer(tag) {
-  const h = parseInt(crypto.createHash('md5').update(tag).digest('hex').slice(0, 8), 16);
-  if (!mockMem[tag]) mockMem[tag] = {
-    name: MOCK_NAMES[h % MOCK_NAMES.length] + (h % 7 ? '' : ' ' + (h % 99)),
-    trophies: 15000 + (h % 60000), icon: null, club: ['Arab Kings', '3RB STAR', 'Desert Wolves', ''][h % 4], color: null
-  };
-  const m = mockMem[tag];
-  if (Math.random() < 0.25) m.trophies += Math.floor(Math.random() * 40) - 8;
-  return Promise.resolve({ ...m, highest: m.trophies });
-}
-
-// ───────── التحديث الدوري ─────────
-async function refreshAll() {
-  if (polling) return; polling = true;
-  const tags = Object.keys(state.players);
-  let changed = false, i = 0, errors = 0;
-  async function worker() {
-    while (i < tags.length) {
-      const tag = tags[i++], pl = state.players[tag];
-      try {
-        const d = await fetchPlayer(tag);
-        if (d.trophies !== pl.current || d.name !== pl.name) {
-          const delta = d.trophies - pl.current;
-          Object.assign(pl, { name: d.name, club: d.club, icon: d.icon, current: d.trophies });
-          pl.gained = pl.current - pl.baseline;
-          if (delta !== 0) {
-            if (delta > 0) pl.lastGainAt = Date.now();
-            state.feed.unshift({ tag, name: pl.name, delta, at: Date.now() });
-          }
-          changed = true;
-        }
-      } catch (e) {
-        errors++;
-        if (e.status === 429) await sleep(5000);
-      }
-      if (!MOCK) await sleep(120);
-    }
+// يعالج سجل المعارك: كل مباراة جديدة تنحسب مرة وحدة بس حسب مفتاحها
+function processBattlelog(p, items, { initial = false } = {}) {
+  const l = getLog(p.tag), seen = new Set(l.seen), cur = state.week;
+  const battles = items.map(it => toMatch(p.tag, it)).filter(m => !isNaN(m.t)).sort((a, b) => a.t - b.t);
+  const fresh = battles.filter(m => !seen.has(m.k));
+  // فجوة: كل الـ 25 جديدة وأقدمها بعد آخر مباراة نعرفها → ممكن فاتت مباريات بينهم
+  if (!initial && battles.length >= 25 && fresh.length === battles.length && p.lastMatchAt && battles[0].t > p.lastMatchAt) p.gapAt = Date.now();
+  const counted = [];
+  for (const m of fresh) {
+    l.seen.push(m.k);
+    if (initial || m.t < p.trackingSince) continue;            // مباريات قبل التسجيل: نعلّمها بس ما نحسبها
+    if (m.tc === null) { m.counted = false; m.why = 'no-trophies'; }          // ودية/رانكد/تحديات: ما فيها كؤوس
+    else if (m.t < cur.startedAt) { m.counted = false; m.why = 'previous-period'; }
+    else if (m.t >= cur.endsAt) { m.counted = false; m.why = 'next-period'; }
+    else { m.counted = true; m.period = cur.id; counted.push(m); }
+    l.list.push(m);
+    p.lastMatchAt = Math.max(p.lastMatchAt || 0, m.t);
   }
-  await Promise.all(Array.from({ length: cfg.concurrency }, worker));
-  state.feed = state.feed.slice(0, 40);
-  lastPoll = Date.now(); polling = false;
-  if (errors) console.log(`[poll] ${tags.length} لاعب، ${errors} أخطاء`);
-  if (changed) save(); broadcast();
+  if (battles.length) p.lastMatchAt = Math.max(p.lastMatchAt || 0, battles[battles.length - 1].t);
+  if (fresh.length) saveLog(p.tag);
+  if (counted.length) {
+    recompute(p);
+    for (const m of counted) state.feed.unshift({ tag: p.tag, name: p.name, delta: m.tc, at: m.t, mode: m.mode, result: m.result, rank: m.rank, brawler: m.brawler?.name || '' });
+    state.feed.sort((a, b) => b.at - a.at); state.feed = state.feed.slice(0, 40);
+  }
+  return counted.length;
 }
 
-async function checkWeek() {
+// ───────── جدولة ذكية: النشط يتفحص أكثر ─────────
+function nextDelay(p) {
+  const since = Date.now() - (p.lastMatchAt || 0);
+  if (since < 30 * 60e3) return cfg.activeSeconds * 1000;            // يلعب الحين
+  if (since < 3 * HOUR) return Math.min(cfg.pollMinutes, 3) * 60e3;  // لعب قبل شوي
+  if (since < DAY) return 6 * 60e3;
+  return cfg.idleMinutes * 60e3;                                     // ما لعب من يوم
+}
+const inFlight = new Set();
+let dirty = false;
+async function checkPlayer(p) {
+  inFlight.add(p.tag);
+  try {
+    const items = await fetchBattlelog(p.tag);
+    if (!state.players[p.tag]) return;                               // انحذف وقت الطلب
+    const n = processBattlelog(p, items);
+    p.lastSyncAt = Date.now(); p.syncError = '';
+    if (n || !p.profileAt || Date.now() - p.profileAt > cfg.profileMinutes * 60e3) {
+      try { const d = await fetchPlayer(p.tag); Object.assign(p, { name: d.name, club: d.club, icon: d.icon, current: d.trophies }); p.profileAt = Date.now(); } catch {}
+    }
+    p.nextCheckAt = Date.now() + nextDelay(p);
+    dirty = true;
+  } catch (e) {
+    p.syncError = e.message; p.nextCheckAt = Date.now() + (e.status === 429 ? 15e3 : 60e3);
+  } finally { inFlight.delete(p.tag); }
+}
+function schedule() {
+  const now = Date.now();
+  const due = Object.values(state.players)
+    .filter(p => !inFlight.has(p.tag) && (p.nextCheckAt || 0) <= now)
+    .sort((a, b) => (a.nextCheckAt || 0) - (b.nextCheckAt || 0))
+    .slice(0, Math.max(0, cfg.concurrency * 2 - inFlight.size));
+  for (const p of due) checkPlayer(p);
+}
+setInterval(schedule, 500);
+setInterval(() => { if (dirty) { dirty = false; save(); broadcast(); } }, 2000);
+
+// ───────── نهاية الفترة ─────────
+let rolling = null;
+function checkWeek() {
   const wb = weekBounds();
   if (wb.id === state.week.id) return;
   if (state.week.startedAt >= wb.startedAt && state.week.startedAt < wb.endsAt) { state.week = wb; save(); broadcast(); return; }
-  await refreshAll();                                // آخر تحديث قبل ما نقفل الأسبوع
-  rollWeek(wb);
+  // قبل ما نقفل الفترة: نفحص الكل مرة أخيرة عشان مباريات آخر دقايق تنحسب للفترة الصحيحة
+  if (!rolling) {
+    rolling = { deadline: Date.now() + 3 * 60e3 };
+    for (const p of Object.values(state.players)) p.nextCheckAt = 0;
+    return;
+  }
+  const done = Object.values(state.players).every(p => (p.lastSyncAt || 0) >= state.week.endsAt);
+  if (done || Date.now() > rolling.deadline) { rolling = null; rollWeek(wb); }
 }
 function rollWeek(wb = weekBounds()) {
   const top = ranking().slice(0, 10).map(p => ({ tag: p.tag, name: p.name, gained: p.gained }));
   if (top.length) state.history.unshift({ id: state.week.id, startedAt: state.week.startedAt, endedAt: Date.now(), players: Object.keys(state.players).length, top });
   state.history = state.history.slice(0, 52);
-  for (const p of Object.values(state.players)) { p.baseline = p.current; p.gained = 0; p.lastGainAt = null; }
   state.week = wb; state.feed = [];
-  console.log('[week] بدأت فترة جديدة', wb.id);
+  for (const p of Object.values(state.players)) { p.baseline = p.current; recompute(p); saveLog(p.tag); }
+  console.log('[period] بدأت فترة جديدة', wb.id);
   save(); broadcast();
 }
 
 function ranking() {
   return Object.values(state.players).sort((a, b) =>
-    b.gained - a.gained || (a.lastGainAt || 9e15) - (b.lastGainAt || 9e15) || b.current - a.current);
+    b.gained - a.gained || (a.lastGainAt || 9e15) - (b.lastGainAt || 9e15) || (b.current || 0) - (a.current || 0));
+}
+
+function syncInfo() {
+  const now = Date.now(), ps = Object.values(state.players);
+  const lastSync = ps.reduce((m, p) => Math.max(m, p.lastSyncAt || 0), 0);
+  return {
+    queue: sync.waiting.length + sync.running, due: ps.filter(p => (p.nextCheckAt || 0) <= now).length,
+    perMin: sync.reqs.filter(t => now - t < 60e3).length, lastSync, lastOkAt: sync.lastOkAt,
+    paused: now < sync.pausedUntil, error: now - sync.lastErrorAt < 5 * 60e3 ? sync.lastError : '',
+    rolling: !!rolling
+  };
 }
 
 function publicBoard() {
   return {
     serverName: cfg.serverName, serverNameAr: cfg.serverNameAr, discordInvite: cfg.discordInvite,
-    week: state.week, now: Date.now(), lastPoll, pollMinutes: cfg.pollMinutes,
-    registrationOpen: state.registrationOpen, mock: MOCK,
-    players: ranking().map((p, i) => ({ r: i + 1, tag: p.tag, name: p.name, club: p.club, discord: p.discord, base: p.baseline, cur: p.current, g: p.gained })),
-    feed: state.feed.slice(0, 15)
+    week: state.week, now: Date.now(), lastPoll: syncInfo().lastSync, pollMinutes: cfg.pollMinutes,
+    registrationOpen: state.registrationOpen, mock: MOCK, live: true,
+    players: ranking().map((p, i) => ({ r: i + 1, tag: p.tag, name: p.name, club: p.club, discord: p.discord, base: p.baseline, cur: p.current, g: p.gained, n: p.games || 0, w: p.wins || 0, l: p.losses || 0, sy: p.lastSyncAt || 0, gap: !!(p.gapAt && Date.now() - p.gapAt < DAY) })),
+    feed: state.feed.slice(0, 15),
+    sync: syncInfo()
   };
 }
 
@@ -187,12 +315,12 @@ function broadcast() {
   const msg = `event: update\ndata: ${JSON.stringify(board())}\n\n`;
   for (const res of clients) res.write(msg);
 }
-function board() { cache ||= publicBoard(); cache.now = Date.now(); cache.lastPoll = lastPoll; return cache; }
+function board() { cache ||= publicBoard(); cache.now = Date.now(); cache.sync = syncInfo(); cache.lastPoll = cache.sync.lastSync; return cache; }
 
 // ───────── HTTP ─────────
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json' };
 const rate = new Map();
-function limited(ip, max = 8) {                      // حماية بسيطة من السبام: 8 محاولات بالدقيقة
+function limited(ip, max = 8) {
   const now = Date.now(), r = (rate.get(ip) || []).filter(t => now - t < 60e3);
   r.push(now); rate.set(ip, r); return r.length > max;
 }
@@ -224,6 +352,19 @@ const server = http.createServer(async (req, res) => {
 
     if (url.pathname === '/api/history') return send(res, 200, state.history);
 
+    // سجل مباريات لاعب
+    const pm = /^\/api\/player\/([^/]+)$/.exec(url.pathname);
+    if (pm) {
+      const tag = normTag(decodeURIComponent(pm[1])), p = tag && state.players[tag];
+      if (!p) return send(res, 404, { error: 'اللاعب مو مسجّل' });
+      const list = getLog(tag).list.slice(-60).reverse();
+      return send(res, 200, {
+        tag, name: p.name, club: p.club, cur: p.current, g: p.gained, n: p.games || 0, w: p.wins || 0, l: p.losses || 0,
+        lastSyncAt: p.lastSyncAt || 0, nextCheckAt: p.nextCheckAt || 0, syncError: p.syncError || '', gap: !!(p.gapAt && Date.now() - p.gapAt < DAY),
+        trackingSince: p.trackingSince, period: state.week.id, matches: list
+      });
+    }
+
     if (url.pathname === '/api/register' && req.method === 'POST') {
       if (limited(ip)) return send(res, 429, { error: 'محاولات كثيرة، انتظر دقيقة' });
       if (!state.registrationOpen) return send(res, 403, { error: 'التسجيل مقفل حاليًا' });
@@ -234,9 +375,11 @@ const server = http.createServer(async (req, res) => {
       if (!discord) return send(res, 400, { error: 'اكتب اسمك في الديسكورد' });
       if (state.players[tag]) return send(res, 409, { error: 'هذا الهشتاق مسجّل من قبل', tag });
       if (Object.keys(state.players).length >= cfg.maxPlayers) return send(res, 403, { error: 'اكتمل العدد' });
-      let d;
-      try { d = await fetchPlayer(tag); } catch (e) { return send(res, e.status === 404 ? 404 : 502, { error: ERR[e.message] || 'صار خطأ، جرب مرة ثانية' }); }
-      state.players[tag] = { tag, name: d.name, club: d.club, icon: d.icon, discord, baseline: d.trophies, current: d.trophies, gained: 0, lastGainAt: null, registeredAt: Date.now() };
+      let d, items;
+      try { d = await fetchPlayer(tag); items = await fetchBattlelog(tag); }
+      catch (e) { return send(res, e.status === 404 ? 404 : 502, { error: ERR[e.message] || 'صار خطأ، جرب مرة ثانية' }); }
+      const p = state.players[tag] = { tag, name: d.name, club: d.club, icon: d.icon, discord, baseline: d.trophies, current: d.trophies, gained: 0, games: 0, wins: 0, losses: 0, lastGainAt: null, registeredAt: Date.now(), trackingSince: Date.now(), profileAt: Date.now(), lastSyncAt: Date.now(), nextCheckAt: Date.now() + cfg.activeSeconds * 1000 };
+      processBattlelog(p, items, { initial: true });                // المباريات القديمة تتعلّم كـ"مشافة" وما تنحسب
       save(); broadcast();
       return send(res, 200, { ok: true, tag, name: d.name, trophies: d.trophies });
     }
@@ -246,11 +389,11 @@ const server = http.createServer(async (req, res) => {
       const b = await body(req);
       if (!isAdmin(b.password)) return send(res, 401, { error: 'كلمة السر غلط' });
       const act = url.pathname.slice(11);
-      if (act === 'login') return send(res, 200, { ok: true, registrationOpen: state.registrationOpen, players: Object.values(state.players).map(p => ({ tag: p.tag, name: p.name, discord: p.discord, g: p.gained, registeredAt: p.registeredAt })) });
-      if (act === 'remove') { const t = normTag(b.tag); if (!state.players[t]) return send(res, 404, { error: 'مو موجود' }); delete state.players[t]; save(); broadcast(); return send(res, 200, { ok: true }); }
+      if (act === 'login') return send(res, 200, { ok: true, registrationOpen: state.registrationOpen, sync: syncInfo(), players: Object.values(state.players).map(p => ({ tag: p.tag, name: p.name, discord: p.discord, g: p.gained, n: p.games || 0, registeredAt: p.registeredAt, lastSyncAt: p.lastSyncAt || 0, syncError: p.syncError || '' })) });
+      if (act === 'remove') { const t = normTag(b.tag); if (!state.players[t]) return send(res, 404, { error: 'مو موجود' }); delete state.players[t]; logs.delete(t); try { fs.unlinkSync(logFile(t)); } catch {} save(); broadcast(); return send(res, 200, { ok: true }); }
       if (act === 'toggle') { state.registrationOpen = !!b.open; save(); broadcast(); return send(res, 200, { ok: true, registrationOpen: state.registrationOpen }); }
-      if (act === 'reset-week') { await refreshAll(); rollWeek(); return send(res, 200, { ok: true }); }
-      if (act === 'refresh') { await refreshAll(); return send(res, 200, { ok: true }); }
+      if (act === 'reset-week') { rollWeek(); return send(res, 200, { ok: true }); }
+      if (act === 'refresh') { for (const p of Object.values(state.players)) p.nextCheckAt = 0; return send(res, 200, { ok: true }); }
       if (act === 'clear-history') { state.history = []; save(); return send(res, 200, { ok: true }); }
       return send(res, 404, { error: 'أمر مو معروف' });
     }
@@ -269,16 +412,35 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-
-// بيانات تجريبية: 150 لاعب عشان تشوف الجدول مليان
+// ───────── وضع تجريبي ─────────
+const mockMem = {};
+const MOCK_NAMES = ['Falcon', 'صقر الشمال', 'Abood', 'ذيب', 'Nasser', 'BoSaud', 'Shadow', 'ملك الشيلي', 'Hamad', 'Spike', 'Ghost', 'فهد', 'Zizo', 'Mortis', 'K7', 'ابو فيصل', 'Turki', 'Leon', 'Rayan', 'Storm'];
+const MOCK_MODES = [['gemGrab', 'Hard Rock Mine'], ['brawlBall', 'Super Beach'], ['knockout', 'Belle\'s Rock'], ['soloShowdown', 'Skull Creek'], ['heist', 'Safe Zone'], ['hotZone', 'Ring of Fire']];
+const MOCK_BR = ['SHELLY', 'COLT', 'EDGAR', 'MORTIS', 'LEON', 'SPIKE', 'CROW', 'PIPER'];
+function mockApi(p) {
+  const tag = /%23([^/]+)/.exec(p)[1];
+  const h = parseInt(crypto.createHash('md5').update(tag).digest('hex').slice(0, 8), 16);
+  const m = mockMem[tag] ||= { name: MOCK_NAMES[h % MOCK_NAMES.length], trophies: 15000 + (h % 60000), club: ['Arab Kings', '3RB STAR', ''][h % 3], log: [] };
+  if (p.endsWith('/battlelog')) {
+    if (Math.random() < 0.3) {                                        // مباراة جديدة أحيانًا
+      const [mode, map] = MOCK_MODES[Math.floor(Math.random() * MOCK_MODES.length)];
+      const sd = mode === 'soloShowdown', win = Math.random() < 0.55, tc = Math.random() < 0.08 ? undefined : (win ? 4 + Math.floor(Math.random() * 8) : -(2 + Math.floor(Math.random() * 6)));
+      const bt = new Date(Date.now() - Math.floor(Math.random() * 30e3)).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, '.000Z');
+      const meP = { tag: '#' + tag, name: m.name, brawler: { name: MOCK_BR[Math.floor(Math.random() * MOCK_BR.length)], power: 11, trophies: 900 } };
+      const battle = sd ? { mode, type: 'ranked', rank: win ? 2 : 7, trophyChange: tc, players: [meP] } : { mode, type: tc === undefined ? 'friendly' : 'ranked', result: win ? 'victory' : 'defeat', trophyChange: tc, teams: [[meP], []] };
+      m.log.unshift({ battleTime: bt, event: { id: 15000000 + Math.floor(Math.random() * 999), mode, map }, battle });
+      if (tc) m.trophies += tc;
+      m.log = m.log.slice(0, 25);
+    }
+    return Promise.resolve({ items: m.log });
+  }
+  return Promise.resolve({ name: m.name, trophies: m.trophies, highestTrophies: m.trophies, club: { name: m.club } });
+}
 if (MOCK && !Object.keys(state.players).length) {
   const chars = '0289PYLQGRJCUV';
-  for (let n = 0; n < 150; n++) {
+  for (let n = 0; n < 120; n++) {
     let t = ''; for (let k = 0; k < 8; k++) t += chars[Math.floor(Math.random() * chars.length)];
-    const d = mockMem[t] ? mockMem[t] : (mockPlayer(t), mockMem[t]);
-    const base = d.trophies - Math.max(0, Math.floor((Math.random() ** 2) * 900) - 60);
-    state.players[t] = { tag: t, name: d.name, club: d.club, discord: d.name.toLowerCase().replace(/\s/g, '_'), baseline: base, current: d.trophies, gained: d.trophies - base, lastGainAt: Date.now() - Math.random() * 3 * DAY, registeredAt: Date.now() };
+    state.players[t] = { tag: t, name: t, club: '', discord: 'demo', baseline: 0, current: 0, gained: 0, games: 0, registeredAt: Date.now(), trackingSince: Date.now() - 60e3, nextCheckAt: 0 };
   }
   save();
 }
@@ -286,11 +448,10 @@ if (MOCK && !Object.keys(state.players).length) {
 server.listen(cfg.port, () => {
   console.log(`\n⭐ ${cfg.serverName} شغّال على http://localhost:${cfg.port}`);
   console.log(`   لوحة الإدارة: http://localhost:${cfg.port}/admin`);
+  console.log(`   تتبع المباريات: ${Object.keys(state.players).length} لاعب، ${cfg.maxRps} طلب/ثانية كحد أقصى`);
   if (MOCK) console.log('   ⚠ وضع تجريبي (بيانات وهمية)');
   else if (!cfg.apiToken) console.log('   ⚠ ما حطيت apiToken في config.json');
 });
 
-setTimeout(refreshAll, 2000);
-setInterval(refreshAll, (MOCK ? 0.25 : cfg.pollMinutes) * 60e3);
-setInterval(checkWeek, 60e3);
+setInterval(checkWeek, 30e3);
 setInterval(() => { for (const r of clients) r.write(': ping\n\n'); }, 25e3);
