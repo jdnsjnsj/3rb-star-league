@@ -39,6 +39,7 @@ td button{min-height:34px;padding:2px 10px;font-size:13px}
       <div class="row">
         <button class="blue" id="tog"></button>
         <button class="blue" id="ref">حدّث الكؤوس الحين</button>
+        <button class="blue" id="clr">امسح الأرشيف</button>
         <button class="red" id="reset">أنهِ الشهر وابدأ جديد</button>
       </div>
       <p class="msg" id="pm"></p>
@@ -80,6 +81,7 @@ $('rows').addEventListener('click', async e => {
   msg($('pm'), j.ok ? 'انحذف #' + t : j.error, j.ok); load();
 });
 $('tog').addEventListener('click', async () => { const j = await api('toggle', { open: !st.registrationOpen }); msg($('pm'), j.registrationOpen ? 'التسجيل مفتوح' : 'التسجيل مقفل', true); load(); });
+$('clr').addEventListener('click', async e => { if (e.target.dataset.a !== '1') { e.target.dataset.a = '1'; e.target.textContent = 'اضغط مرة ثانية للتأكيد'; return; } e.target.dataset.a = ''; e.target.textContent = 'امسح الأرشيف'; const j = await api('clear-history'); msg($('pm'), j.ok ? 'انمسح الأرشيف' : j.error, j.ok); });
 $('ref').addEventListener('click', async e => { e.target.disabled = true; const j = await api('refresh'); e.target.disabled = false; msg($('pm'), j.ok ? 'تم التحديث' : j.error, j.ok); load(); });
 let resetArmed = false;
 $('reset').addEventListener('click', async e => {
