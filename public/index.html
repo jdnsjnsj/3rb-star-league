@@ -198,7 +198,7 @@ function render(d) {
   $('podium').innerHTML = ps.length ? ord.map((p, i) => `<div class="pod ${cls[i]}">${p ? crown(cc[i]) + `<div class="nm">${esc(p.name)}</div><div class="gn">${sgn(p.g)}</div>` : ''}<div class="blk">${nn[i]}</div></div>`).join('') : '';
   // مباشر
   $('feed').innerHTML = d.feed.length ? d.feed.map(f => `<li><span>${esc(f.name)}</span><b>+${fmt(f.delta)} 🏆</b><time>${ago(f.at)}</time></li>`).join('') : '<li><span class="note">أول ما أحد يجيب كؤوس بيطلع هنا</span></li>';
-  $('foot').textContent = `${d.serverName} · الجدول يتحدث كل ${d.pollMinutes} دقايق تقريبًا`;
+    $('foot').textContent = d.serverName + ' · الجدول يتحدث كل 3 دقايق تقريبًا';
   drawRows(first);
 }
 
