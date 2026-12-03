@@ -1,4 +1,4 @@
- // 3RB STAR — دوري الكؤوس الشهري
+// 3RB STAR — دوري الكؤوس الشهري
 // سيرفر بدون أي مكتبات خارجية: يكفي Node.js 18 أو أحدث → node server.js
 'use strict';
 const http = require('http');
@@ -251,6 +251,7 @@ const server = http.createServer(async (req, res) => {
       if (act === 'toggle') { state.registrationOpen = !!b.open; save(); broadcast(); return send(res, 200, { ok: true, registrationOpen: state.registrationOpen }); }
       if (act === 'reset-week') { await refreshAll(); rollWeek(); return send(res, 200, { ok: true }); }
       if (act === 'refresh') { await refreshAll(); return send(res, 200, { ok: true }); }
+      if (act === 'clear-history') { state.history = []; save(); return send(res, 200, { ok: true }); }
       return send(res, 404, { error: 'أمر مو معروف' });
     }
 
