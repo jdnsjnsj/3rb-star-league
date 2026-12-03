@@ -39,14 +39,14 @@ td button{min-height:34px;padding:2px 10px;font-size:13px}
       <div class="row">
         <button class="blue" id="tog"></button>
         <button class="blue" id="ref">حدّث الكؤوس الحين</button>
-        <button class="red" id="reset">أنهِ الأسبوع وابدأ جديد</button>
+        <button class="red" id="reset">أنهِ الشهر وابدأ جديد</button>
       </div>
       <p class="msg" id="pm"></p>
     </div>
     <div class="card">
       <h2 id="cnt">اللاعبين</h2>
       <input id="q" placeholder="بحث">
-      <div class="scroll"><table><thead><tr><th>اللاعب</th><th>الهشتاق</th><th>ديسكورد</th><th>هالأسبوع</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="scroll"><table><thead><tr><th>اللاعب</th><th>الهشتاق</th><th>ديسكورد</th><th>هالشهر</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
     </div>
   </div>
 </div>
@@ -83,9 +83,9 @@ $('tog').addEventListener('click', async () => { const j = await api('toggle', {
 $('ref').addEventListener('click', async e => { e.target.disabled = true; const j = await api('refresh'); e.target.disabled = false; msg($('pm'), j.ok ? 'تم التحديث' : j.error, j.ok); load(); });
 let resetArmed = false;
 $('reset').addEventListener('click', async e => {
-  if (!resetArmed) { resetArmed = true; e.target.textContent = 'اضغط مرة ثانية للتأكيد'; setTimeout(() => { resetArmed = false; e.target.textContent = 'أنهِ الأسبوع وابدأ جديد'; }, 4000); return; }
-  resetArmed = false; e.target.textContent = 'أنهِ الأسبوع وابدأ جديد';
-  const j = await api('reset-week'); msg($('pm'), j.ok ? 'بدأ أسبوع جديد وانحفظ الفايز في الأرشيف' : j.error, j.ok); load();
+  if (!resetArmed) { resetArmed = true; e.target.textContent = 'اضغط مرة ثانية للتأكيد'; setTimeout(() => { resetArmed = false; e.target.textContent = 'أنهِ الشهر وابدأ جديد'; }, 4000); return; }
+  resetArmed = false; e.target.textContent = 'أنهِ الشهر وابدأ جديد';
+  const j = await api('reset-week'); msg($('pm'), j.ok ? 'بدأ شهر جديد وانحفظ الفايز في الأرشيف' : j.error, j.ok); load();
 });
 }
 </script>
