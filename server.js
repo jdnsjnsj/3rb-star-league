@@ -80,6 +80,7 @@ async function fetchPlayer(tag) {
     signal: AbortSignal.timeout(10000)
   });
   if (res.status === 404) throw Object.assign(new Error('NOT_FOUND'), { status: 404 });
+  if (res.status === 403) console.log('[403]', await res.clone().text());
   if (res.status === 403) throw Object.assign(new Error('BAD_TOKEN'), { status: 403 });
   if (res.status === 429) throw Object.assign(new Error('RATE_LIMIT'), { status: 429 });
   if (res.status === 503) throw Object.assign(new Error('MAINTENANCE'), { status: 503 });
