@@ -73,6 +73,7 @@ function weekBounds(now = Date.now()) {
 // ───────── الحالة ─────────
 let state = readJSON(DATA_FILE, null) || { week: weekBounds(), players: {}, history: [], feed: [], registrationOpen: true };
 state.history ||= []; state.feed ||= []; state.registrationOpen ??= true;
+state.feed = state.feed.filter(f => f.mode !== undefined);   // نشيل سطور "مباشر" القديمة (نظام فرق الكؤوس)
 let saveTimer = null;
 function save() {
   clearTimeout(saveTimer);
