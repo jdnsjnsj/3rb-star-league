@@ -1,4 +1,4 @@
-// 3RB STAR — دوري الكؤوس الأسبوعي
+ // 3RB STAR — دوري الكؤوس الشهري
 // سيرفر بدون أي مكتبات خارجية: يكفي Node.js 18 أو أحدث → node server.js
 'use strict';
 const http = require('http');
@@ -43,6 +43,13 @@ const HOUR = 3600e3, DAY = 24 * HOUR, WEEK = 7 * DAY;
 function weekBounds(now = Date.now()) {
   const off = cfg.tzOffsetHours * HOUR;
   const local = new Date(now + off);                 // نقرأ الحقول بـ UTC = التوقيت المحلي
+  if (cfg.period === 'month') {                      // دوري شهري: يتصفر كل شهر في يوم monthStartDay
+    const d = cfg.monthStartDay || 25;
+    let y = local.getUTCFullYear(), m = local.getUTCMonth();
+    if (local.getUTCDate() < d || (local.getUTCDate() === d && local.getUTCHours() < cfg.weekStartHour)) m -= 1;
+    const s = Date.UTC(y, m, d, cfg.weekStartHour), e = Date.UTC(y, m + 1, d, cfg.weekStartHour);
+    return { id: new Date(s).toISOString().slice(0, 10), startedAt: s - off, endsAt: e - off };
+  }
   let start = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate(), cfg.weekStartHour);
   const back = (local.getUTCDay() - cfg.weekStartDay + 7) % 7;
   start -= back * DAY;
@@ -143,6 +150,7 @@ async function refreshAll() {
 async function checkWeek() {
   const wb = weekBounds();
   if (wb.id === state.week.id) return;
+  if (state.week.startedAt >= wb.startedAt && state.week.startedAt < wb.endsAt) { state.week = wb; save(); broadcast(); return; }
   await refreshAll();                                // آخر تحديث قبل ما نقفل الأسبوع
   rollWeek(wb);
 }
@@ -152,7 +160,7 @@ function rollWeek(wb = weekBounds()) {
   state.history = state.history.slice(0, 52);
   for (const p of Object.values(state.players)) { p.baseline = p.current; p.gained = 0; p.lastGainAt = null; }
   state.week = wb; state.feed = [];
-  console.log('[week] بدأ أسبوع جديد', wb.id);
+  console.log('[week] بدأت فترة جديدة', wb.id);
   save(); broadcast();
 }
 
