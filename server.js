@@ -1,4 +1,4 @@
-// 3RB STAR — دوري الكؤوس الشهري (Live Match Tracking)
+// 3RB STARS — دوري الكؤوس الشهري (Live Match Tracking)
 // كل مباراة تنحسب من سجل المعارك (Battle Log) بقيمة trophyChange الرسمية
 // سيرفر بدون أي مكتبات خارجية: يكفي Node.js 18 أو أحدث → node server.js
 'use strict';
@@ -18,7 +18,7 @@ if (process.env.REDIRECT_TO) {
 // ───────── الإعدادات ─────────
 const ROOT = __dirname;
 const cfg = Object.assign({
-  serverName: '3RB STAR',
+  serverName: '3RB STARS',
   serverNameAr: 'عرب ستار',
   port: 3000,
   apiToken: '',
