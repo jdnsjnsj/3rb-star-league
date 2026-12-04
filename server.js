@@ -7,6 +7,14 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
+// تحويل كل الزوار لرابط ثاني (نستخدمه في السيرفر القديم بعد النقل)
+if (process.env.REDIRECT_TO) {
+  const to = process.env.REDIRECT_TO.replace(/\/$/, '');
+  http.createServer((req, res) => { res.writeHead(302, { Location: to + req.url }); res.end(); }).listen(+process.env.PORT || 3000);
+  console.log('تحويل إلى', to);
+  return;
+}
+
 // ───────── الإعدادات ─────────
 const ROOT = __dirname;
 const cfg = Object.assign({
