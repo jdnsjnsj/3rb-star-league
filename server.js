@@ -183,6 +183,44 @@ async function fetchPlayer(tag) {
 }
 const fetchBattlelog = tag => apiCall(`/players/%23${tag}/battlelog`).then(r => r.items || []);
 
+// ───────── صور الأبطال ─────────
+const BR_IDS = readJSON(path.join(DATA_DIR, 'brawlers.json'), {});   // اسم البطل → رقمه
+async function loadBrawlers() {
+  try {
+    const r = await apiCall('/brawlers');
+    for (const b of r.items || []) BR_IDS[b.name] = b.id;
+    writeAtomic(path.join(DATA_DIR, 'brawlers.json'), JSON.stringify(BR_IDS)); cache = null;
+  } catch (e) { console.log('[brawlers]', e.message); }
+}
+const brId = b => b ? (b.id || BR_IDS[b.name] || null) : null;
+function topBrawler(p) {                                  // البطل اللي يلعبه اللاعب أكثر هالشهر
+  const l = getLog(p.tag), cnt = {}, ids = {};
+  let ms = l.list.filter(m => m.brawler && m.counted && m.period === state.week.id);
+  if (!ms.length) ms = l.list.filter(m => m.brawler);
+  for (const m of ms) { const k = m.brawler.name; cnt[k] = (cnt[k] || 0) + 1; ids[k] ||= brId(m.brawler); }
+  let best = null; for (const k in cnt) if (!best || cnt[k] > cnt[best]) best = k;
+  return best ? ids[best] : null;
+}
+const IMG_DIR = path.join(DATA_DIR, 'img'); fs.mkdirSync(IMG_DIR, { recursive: true });
+const imgJobs = new Map();
+async function serveBrawlerImg(id, res) {                 // نحفظ الصورة عندنا أول مرة، وبعدها تنقرا من السيرفر
+  const f = path.join(IMG_DIR, id + '.png');
+  if (!fs.existsSync(f)) {
+    let job = imgJobs.get(id);
+    if (!job) {
+      job = (async () => {
+        const r = await fetch(`https://cdn.brawlify.com/brawlers/borderless/${id}.png`, { signal: AbortSignal.timeout(8000) });
+        if (!r.ok) throw new Error('img ' + r.status);
+        writeAtomic(f, Buffer.from(await r.arrayBuffer()));
+      })();
+      imgJobs.set(id, job); job.catch(() => {}).finally(() => imgJobs.delete(id));
+    }
+    try { await job; } catch { res.writeHead(404); return res.end(); }
+  }
+  res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800' });
+  fs.createReadStream(f).pipe(res);
+}
+
 // ───────── قراءة المباريات ─────────
 // "20250608T210506.000Z" → وقت
 function parseBT(s) {
@@ -200,7 +238,7 @@ function toMatch(tag, it) {
     t: parseBT(it.battleTime),
     mode: b.mode || ev.mode || '', map: ev.map || '', type: b.type || '',
     result: b.result || null, rank: b.rank ?? null, tc,
-    brawler: br ? { name: br.name, power: br.power, trophies: br.trophies } : null,
+    brawler: br ? { id: br.id, name: br.name, power: br.power, trophies: br.trophies } : null,
     star: !!(b.starPlayer && (b.starPlayer.tag || '').replace('#', '').toUpperCase() === tag)
   };
 }
@@ -317,7 +355,7 @@ function publicBoard() {
     serverName: cfg.serverName, serverNameAr: cfg.serverNameAr, discordInvite: cfg.discordInvite,
     week: state.week, now: Date.now(), lastPoll: syncInfo().lastSync, pollMinutes: cfg.pollMinutes,
     registrationOpen: state.registrationOpen, mock: MOCK, live: true,
-    players: ranking().map((p, i) => ({ r: i + 1, tag: p.tag, name: p.name, club: p.club, discord: p.discord, base: p.baseline, cur: p.current, g: p.gained, n: p.games || 0, w: p.wins || 0, l: p.losses || 0, sy: p.lastSyncAt || 0, gap: !!(p.gapAt && Date.now() - p.gapAt < DAY) })),
+    players: ranking().map((p, i) => ({ r: i + 1, tag: p.tag, name: p.name, club: p.club, discord: p.discord, base: p.baseline, cur: p.current, g: p.gained, n: p.games || 0, w: p.wins || 0, l: p.losses || 0, sy: p.lastSyncAt || 0, gap: !!(p.gapAt && Date.now() - p.gapAt < DAY), bi: topBrawler(p) })),
     feed: state.feed.slice(0, 15),
     sync: syncInfo()
   };
@@ -373,7 +411,7 @@ const server = http.createServer(async (req, res) => {
     if (pm) {
       const tag = normTag(decodeURIComponent(pm[1])), p = tag && state.players[tag];
       if (!p) return send(res, 404, { error: 'اللاعب مو مسجّل' });
-      const list = getLog(tag).list.slice(-60).reverse();
+      const list = getLog(tag).list.slice(-60).reverse().map(m => m.brawler && !m.brawler.id ? { ...m, brawler: { ...m.brawler, id: brId(m.brawler) } } : m);
       return send(res, 200, {
         tag, name: p.name, club: p.club, cur: p.current, g: p.gained, n: p.games || 0, w: p.wins || 0, l: p.losses || 0,
         lastSyncAt: p.lastSyncAt || 0, nextCheckAt: p.nextCheckAt || 0, syncError: p.syncError || '', gap: !!(p.gapAt && Date.now() - p.gapAt < DAY),
@@ -416,6 +454,9 @@ const server = http.createServer(async (req, res) => {
       if (act === 'export') { const lg = {}; for (const t of Object.keys(state.players)) lg[t] = getLog(t); return send(res, 200, { state, logs: lg }); }
       return send(res, 404, { error: 'أمر مو معروف' });
     }
+
+    const im = /^\/img\/b\/(16\d{6})\.png$/.exec(url.pathname);
+    if (im) return serveBrawlerImg(im[1], res);
 
     // ملفات الموقع
     let f = url.pathname === '/' ? '/index.html' : url.pathname === '/admin' ? '/admin.html' : url.pathname;
@@ -473,4 +514,5 @@ server.listen(cfg.port, () => {
 });
 
 setInterval(checkWeek, 30e3);
+if (!MOCK) { setTimeout(loadBrawlers, 5e3); setInterval(loadBrawlers, 864e5); }
 setInterval(() => { for (const r of clients) r.write(': ping\n\n'); }, 25e3);
