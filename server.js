@@ -240,14 +240,15 @@ async function checkPlayer(p) {
     const items = await fetchBattlelog(p.tag);
     if (!state.players[p.tag]) return;                               // انحذف وقت الطلب
     const n = processBattlelog(p, items);
-    p.lastSyncAt = Date.now(); p.syncError = '';
+    p.lastSyncAt = Date.now(); p.syncError = ''; p.pending = false;
     if (n || !p.profileAt || Date.now() - p.profileAt > cfg.profileMinutes * 60e3) {
       try { const d = await fetchPlayer(p.tag); Object.assign(p, { name: d.name, club: d.club, icon: d.icon, current: d.trophies }); p.profileAt = Date.now(); } catch {}
     }
     p.nextCheckAt = Date.now() + nextDelay(p);
     dirty = true;
   } catch (e) {
-    p.syncError = e.message; p.nextCheckAt = Date.now() + (e.status === 429 ? 15e3 : 60e3);
+    if (e.status === 404 && p.pending) { delete state.players[p.tag]; dirty = true; return; }   // هشتاق غلط سجّل وقت ما كانت اللعبة ما ترد
+    p.syncError = e.message; p.nextCheckAt = Date.now() + (e.status === 429 ? 15e3 : p.pending ? 20e3 : 60e3);
   } finally { inFlight.delete(p.tag); }
 }
 function schedule() {
@@ -381,12 +382,14 @@ const server = http.createServer(async (req, res) => {
       if (!discord) return send(res, 400, { error: 'اكتب اسمك في الديسكورد' });
       if (state.players[tag]) return send(res, 409, { error: 'هذا الهشتاق مسجّل من قبل', tag });
       if (Object.keys(state.players).length >= cfg.maxPlayers) return send(res, 403, { error: 'اكتمل العدد' });
-      let d, items;
+      let d = null, items = null;
       try { d = await fetchPlayer(tag); items = await fetchBattlelog(tag); }
-      catch (e) { return send(res, e.status === 404 ? 404 : 502, { error: ERR[e.message] || 'صار خطأ، جرب مرة ثانية' }); }
-      const p = state.players[tag] = { tag, name: d.name, club: d.club, icon: d.icon, discord, baseline: d.trophies, current: d.trophies, gained: 0, games: 0, wins: 0, losses: 0, lastGainAt: null, registeredAt: Date.now(), trackingSince: Date.now(), profileAt: Date.now(), lastSyncAt: Date.now(), nextCheckAt: Date.now() + cfg.activeSeconds * 1000 };
-      processBattlelog(p, items, { initial: true });                // المباريات القديمة تتعلّم كـ"مشافة" وما تنحسب
+      catch (e) { if (e.status === 404) return send(res, 404, { error: ERR.NOT_FOUND }); }   // لو سيرفرات اللعبة ما ردت: نسجله ونتحقق منه بعدين
+      const now = Date.now();
+      const p = state.players[tag] = { tag, name: d ? d.name : '#' + tag, club: d?.club || '', icon: d?.icon || null, discord, baseline: d?.trophies ?? null, current: d?.trophies ?? null, gained: 0, games: 0, wins: 0, losses: 0, lastGainAt: null, registeredAt: now, trackingSince: now, profileAt: d ? now : 0, lastSyncAt: items ? now : 0, nextCheckAt: now + (items ? cfg.activeSeconds * 1000 : 15e3), pending: !items };
+      if (items) processBattlelog(p, items, { initial: true });     // المباريات القديمة تتعلّم كـ"مشافة" وما تنحسب
       save(); broadcast();
+      if (!items) return send(res, 200, { ok: true, pending: true, tag, name: p.name });
       return send(res, 200, { ok: true, tag, name: d.name, trophies: d.trophies });
     }
 
