@@ -300,7 +300,7 @@ $('reg').addEventListener('submit', async e => {
     const j = demo ? demoRegister(tag, discord) : await (await fetch('api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tag, discord }) })).json();
     if (j.ok) {
       myTag = j.tag; store.set('3rb_tag', j.tag);
-      m.className = 'msg ok'; m.textContent = `تم! هلا ${j.name}، بدايتك ${fmt(j.trophies)} كأس. يلا جيب كؤوس 🔥`;
+      m.className = 'msg ok'; m.textContent = j.pending ? `تم تسجيلك! سيرفرات اللعبة بطيئة شوي، بنثبّت حسابك خلال دقايق 👍` : `تم! هلا ${j.name}، بدايتك ${fmt(j.trophies)} كأس. يلا جيب كؤوس 🔥`;
       $('tag').value = ''; $('dc').value = '';
       if (demo) render(data);
     } else { m.className = 'msg err'; m.textContent = j.error || 'صار خطأ'; if (j.tag) { myTag = j.tag; store.set('3rb_tag', j.tag); } }
