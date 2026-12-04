@@ -1,12 +1,12 @@
 #!/bin/bash
-# تركيب / تحديث موقع 3RB STAR على سيرفر Ubuntu
+# تركيب / تحديث موقع 3RB STARS على سيرفر Ubuntu
 # التشغيل: bash setup.sh   (نفس الأمر للتحديث بعدين)
 set -e
 APP=/opt/3rb-star
 DATA=/var/lib/3rb-star
 OLD=https://3rb-star-league-production.up.railway.app
 IP=$(curl -fsS4 https://api.ipify.org || hostname -I | awk '{print $1}')
-DOMAIN=${DOMAIN:-3rbstar.duckdns.org}
+DOMAIN=${DOMAIN:-3rbstars.duckdns.org}
 IPHOST=$(echo "$IP" | tr . -).sslip.io
 export DEBIAN_FRONTEND=noninteractive
 
@@ -35,7 +35,7 @@ chown -R star:star $DATA
 echo "== 5) تشغيل الموقع =="
 cat > /etc/systemd/system/3rb-star.service <<UNIT
 [Unit]
-Description=3RB STAR league
+Description=3RB STARS league
 After=network-online.target
 [Service]
 User=star
@@ -47,7 +47,7 @@ RestartSec=3
 [Install]
 WantedBy=multi-user.target
 UNIT
-printf '%s {\n  reverse_proxy 127.0.0.1:3000\n}\n%s {\n  redir https://%s{uri}\n}\n' "$DOMAIN" "$IPHOST" "$DOMAIN" > /etc/caddy/Caddyfile
+printf '%s {\n  reverse_proxy 127.0.0.1:3000\n}\n3rbstar.duckdns.org, %s {\n  redir https://%s{uri}\n}\n' "$DOMAIN" "$IPHOST" "$DOMAIN" > /etc/caddy/Caddyfile
 systemctl daemon-reload
 systemctl enable -q 3rb-star caddy
 systemctl restart 3rb-star caddy
