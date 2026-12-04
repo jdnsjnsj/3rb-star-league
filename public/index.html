@@ -156,6 +156,10 @@ tr.k-dm .rk b{background:linear-gradient(#7ae8ff,#2a8cff);color:#fff}
 @keyframes fall{to{transform:translateY(106vh) rotate(760deg)}}
 .mbi{width:26px;height:26px;border-radius:7px;vertical-align:middle;margin-inline-end:6px;border:2px solid var(--edge)}
 .fan{display:block;margin-top:6px;font-size:11px;opacity:.75}
+/* خلفية براول */
+body::before{background:radial-gradient(ellipse 80% 50% at 50% 0%,#3d70ff66,transparent 70%),radial-gradient(ellipse 70% 45% at 50% 105%,#8a2cff55,transparent 70%),linear-gradient(170deg,#1840c4 0%,#0c2678 55%,#21127a 100%)}
+body::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='%23fff' fill-opacity='.075'%3E%3Cpath transform='rotate%28-14 34 34%29' d='M34 14l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z'/%3E%3Cpath transform='rotate%2812 114 42%29' d='M120 18l-16 26h12l-8 24 22-32h-13l9-18z'/%3E%3Cpath transform='rotate%2810 40 118%29' fill-rule='evenodd' d='M40 96c-13 0-22 9-22 21 0 7 3 12 8 15v8h28v-8c5-3 8-8 8-15 0-12-9-21-22-21zM26 117a5 5 0 1 0 10 0a5 5 0 1 0-10 0zM44 117a5 5 0 1 0 10 0a5 5 0 1 0-10 0z'/%3E%3Cpath transform='rotate%28-10 120 118%29' d='M108 98h24v6h7v5a9 9 0 0 1-8 9 12 12 0 0 1-8 7v6h7v6h-20v-6h7v-6a12 12 0 0 1-8-7 9 9 0 0 1-8-9v-5h7z'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(2px 2px at 20% 30%,#fff9 50%,transparent 51%),radial-gradient(1.5px 1.5px at 70% 60%,#fff7 50%,transparent 51%),radial-gradient(2.5px 2.5px at 8% 70%,#ffd21f88 50%,transparent 51%);background-size:160px 160px,420px 420px,420px 420px,420px 420px;animation:tile 40s linear infinite}
+@keyframes tile{to{background-position:160px 160px,0 420px,0 420px,0 420px}}
 </style>
 </head>
 <body>
