@@ -6,7 +6,8 @@ APP=/opt/3rb-star
 DATA=/var/lib/3rb-star
 OLD=https://3rb-star-league-production.up.railway.app
 IP=$(curl -fsS4 https://api.ipify.org || hostname -I | awk '{print $1}')
-DOMAIN=${DOMAIN:-$(echo "$IP" | tr . -).sslip.io}
+DOMAIN=${DOMAIN:-3rbstar.duckdns.org}
+IPHOST=$(echo "$IP" | tr . -).sslip.io
 export DEBIAN_FRONTEND=noninteractive
 
 echo "== 1) تثبيت البرامج =="
@@ -46,7 +47,7 @@ RestartSec=3
 [Install]
 WantedBy=multi-user.target
 UNIT
-printf '%s {\n  reverse_proxy 127.0.0.1:3000\n}\n' "$DOMAIN" > /etc/caddy/Caddyfile
+printf '%s {\n  reverse_proxy 127.0.0.1:3000\n}\n%s {\n  redir https://%s{uri}\n}\n' "$DOMAIN" "$IPHOST" "$DOMAIN" > /etc/caddy/Caddyfile
 systemctl daemon-reload
 systemctl enable -q 3rb-star caddy
 systemctl restart 3rb-star caddy
