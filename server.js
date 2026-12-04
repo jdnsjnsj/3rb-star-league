@@ -34,6 +34,7 @@ if (process.env.PORT) cfg.port = +process.env.PORT;
 if (process.env.BS_TOKEN) cfg.apiToken = process.env.BS_TOKEN;
 cfg.apiToken = String(cfg.apiToken || '').replace(/["'\s]/g, '');
 if (process.env.ADMIN_PASSWORD) cfg.adminPassword = process.env.ADMIN_PASSWORD;
+if (process.env.API_BASE) cfg.apiBase = process.env.API_BASE;
 const MOCK = process.env.MOCK === '1' || cfg.mock === true;
 
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
@@ -404,6 +405,7 @@ const server = http.createServer(async (req, res) => {
       if (act === 'reset-week') { rollWeek(); return send(res, 200, { ok: true }); }
       if (act === 'refresh') { for (const p of Object.values(state.players)) p.nextCheckAt = 0; return send(res, 200, { ok: true }); }
       if (act === 'clear-history') { state.history = []; save(); return send(res, 200, { ok: true }); }
+      if (act === 'export') { const lg = {}; for (const t of Object.keys(state.players)) lg[t] = getLog(t); return send(res, 200, { state, logs: lg }); }
       return send(res, 404, { error: 'أمر مو معروف' });
     }
 
