@@ -87,6 +87,9 @@ tr.flash{animation:flash 2.2s ease-out}
 .empty{padding:40px 16px;text-align:center;color:var(--mute);font-weight:800}
 .more{display:block;margin:12px auto 16px}
 [hidden]{display:none!important}
+.langbtn{min-height:40px;padding:4px 14px;font:800 15px Cairo,sans-serif;background:var(--panel2);color:#fff}
+html[dir=ltr] .pl small{text-align:left}html[dir=ltr] td.n,html[dir=ltr] th.n{text-align:right}
+@media(max-width:600px){.top{position:relative}.brand{padding-inline-end:68px}.langbtn{position:absolute;top:6px;inset-inline-end:0;min-height:38px;padding:4px 12px}}
 /* جانبي */
 aside{display:grid;gap:18px}
 form{display:grid;gap:10px}
@@ -375,6 +378,82 @@ function demoRegister(tag, discord) {
 }
 
 connect();
+}
+</script>
+<button type="button" class="langbtn" id="langBtn" aria-label="Language">EN</button>
+<script>
+// ───── اللغة: عربي / English ─────
+{
+  const KEY = '3rb_lang';
+  let lang = 'ar';
+  try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem(KEY) || 'ar'; } catch {}
+  const btn = document.getElementById('langBtn');
+  document.querySelector('.top').appendChild(btn);
+  btn.textContent = lang === 'en' ? 'عربي' : 'EN';
+  btn.addEventListener('click', () => {
+    try { localStorage.setItem(KEY, lang === 'en' ? 'ar' : 'en'); } catch {}
+    const u = new URL(location.href); u.searchParams.delete('lang'); location.replace(u.href);
+  });
+  if (lang === 'en') {
+    document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr';
+    const EX = {
+      'وضع تجريبي: هذي بيانات وهمية عشان تشوف شكل الموقع': 'Demo mode: sample data to preview the site',
+      'عرب ستار': 'Arab Star', '· دوري الكؤوس الشهري': '· Monthly Trophy League',
+      'ينتهي الشهر بعد': 'Month ends in', 'جاري الاتصال': 'Connecting', 'يوم': 'Days', 'ساعة': 'Hrs', 'دقيقة': 'Min', 'ثانية': 'Sec',
+      'اللاعبين': 'Players', 'كؤوس هالشهر': 'Trophies this month', 'المتصدر': 'Leader',
+      'جدول الترتيب': 'Leaderboard', 'وين ترتيبي؟': 'Where am I?', 'اللاعب': 'Player', 'مباريات': 'Games', 'الحالي': 'Current', 'هالشهر': 'This month',
+      'ما فيه أحد مسجّل للحين، كن أول واحد!': 'No one has joined yet. Be the first!', 'عرض المزيد': 'Show more',
+      'سجّل في الدوري': 'Join the League', 'هشتاق اللاعب': 'Player tag', 'اسمك في الديسكورد': 'Your Discord name', 'سجّلني': 'Join',
+      'تلقى الهشتاق في البروفايل تحت اسمك. الكؤوس تنحسب من لحظة تسجيلك لين نهاية الشهر (يتصفر كل شهر يوم 25)، واللي يخسره ينقص من مجموعه.': 'Your tag is in your in-game profile under your name. Trophies count from the moment you join until the end of the month (resets on the 25th), and trophies you lose are subtracted from your total.',
+      'مباشر': 'Live', 'مباشر (تجريبي)': 'Live (demo)', 'يعيد الاتصال…': 'Reconnecting…', 'أبطال الشهور الماضية': 'Past Champions', 'إغلاق': 'Close',
+      'مشكلة في المزامنة': 'Sync problem', 'المزامنة متوقفة مؤقتًا': 'Sync paused', 'المزامنة شغالة': 'Sync running', 'آخر فحص': 'Last check', 'بالطابور': 'Queued',
+      'التسجيل مقفل حاليًا': 'Registration is closed right now', 'أول ما أحد يجيب كؤوس بيطلع هنا': 'Trophy gains will show up here',
+      'أول شهر للدوري، البطل الأول بيطلع هنا': "It's the league's first month. The first champion will show up here",
+      'جاري التحميل…': 'Loading…', 'ما قدرنا نجيب السجل': "Couldn't load the match history",
+      'لعب أكثر من 25 مباراة بين فحصين، فممكن بعض المباريات ما وصلتنا من سوبرسيل.': 'Played more than 25 matches between two checks, so some matches may not have reached us from Supercell.',
+      'آخر محاولة مزامنة فشلت، بنعيد المحاولة تلقائيًا.': 'The last sync attempt failed. Retrying automatically.',
+      'ما فيه مباريات للحين. أول ما يلعب، مبارياته تطلع هنا خلال 10 دقايق من نهايتها.': 'No matches yet. Once they play, matches show up here within 10 minutes.',
+      'فوز': 'Win', 'خسارة': 'Loss', 'تعادل': 'Draw',
+      'اكتب الهشتاق': 'Enter your tag', 'اكتب اسمك في الديسكورد': 'Enter your Discord name', 'لحظة…': 'One moment…',
+      'تم تسجيلك! سيرفرات اللعبة بطيئة شوي، بنثبّت حسابك خلال دقايق 👍': "You're in! The game servers are a bit slow, so we'll confirm your account within minutes 👍",
+      'صار خطأ': 'Something went wrong', 'ما قدرنا نوصل للسيرفر': "Couldn't reach the server", 'سجّل أول أو اكتب الهشتاق في البحث': 'Join first, or type your tag in the search',
+      'اكتب الهشتاق صح، مثال: #2PP0LQ8': 'Enter a valid tag, e.g. #2PP0LQ8', 'هذا الهشتاق مسجّل من قبل': 'This tag is already registered', 'اكتمل العدد': 'The league is full',
+      'محاولات كثيرة، انتظر دقيقة': 'Too many attempts. Wait a minute', 'اللاعب مو مسجّل': 'Player not registered', 'خطأ في السيرفر': 'Server error',
+      'الهشتاق غلط، ما لقينا لاعب فيه': 'Wrong tag. No player found', 'مفتاح الـ API غلط أو الـ IP مو مضاف': 'Server API key problem. Tell the admin',
+      'ضغط على السيرفر، جرب بعد دقيقة': 'Server is busy. Try again in a minute', 'اللعبة في صيانة، جرب بعدين': 'The game is under maintenance. Try later', 'المشرف ما حط مفتاح الـ API': 'Server API key is missing. Tell the admin',
+      'دوّر باسم اللاعب أو الهشتاق': 'Search by player name or tag', 'بحث': 'Search', 'مثال: falcon_99': 'e.g. falcon_99'
+    };
+    const MODES = { 'جمع الجواهر': 'Gem Grab', 'براول بول': 'Brawl Ball', 'السطو': 'Heist', 'المكافأة': 'Bounty', 'الإقصاء': 'Knockout', 'المنطقة الساخنة': 'Hot Zone', 'الحصار': 'Siege', 'شو داون فردي': 'Solo Showdown', 'شو داون ثنائي': 'Duo Showdown', 'شو داون ثلاثي': 'Trio Showdown', 'الإبادة': 'Wipeout', 'الشحنة': 'Payload', 'كرة السلة': 'Basket Brawl', 'المبارزات': 'Duels', 'الصيادين': 'Hunters', 'الكرة الطائرة': 'Volley Brawl', 'الصيد الكبير': 'Big Game', 'قتال الزعيم': 'Boss Fight', 'هجوم الروبوتات': 'Robo Rumble', 'احتفظ بالكأس': 'Hold the Trophy' };
+    const A = '؀-ۿ';
+    const RX = [
+      [/^عرض المزيد \((.+)\)$/, 'Show more ($1)'],
+      [/^آخر تحديث (.+)$/, 'Last update $1'],
+      [/^تم! هلا (.*)، بدايتك (.+) كأس\. يلا جيب كؤوس 🔥$/, 'Done! Welcome $1, you start at $2 trophies. Go get some trophies 🔥'],
+      [/^المركز (\d+)$/, '#$1'],
+      [/ · الجدول يتحدث كل 10 دقايق، وكل مباراة تنحسب لحالها من سجل المعارك الرسمي/, ' · The table updates every 10 minutes, and every match counts on its own from the official battle log'],
+      [/ما فيها كؤوس \(ودية أو رانكد\)/g, 'no trophies (friendly or ranked)'], [/قبل بداية الدوري/g, 'before the league started'], [/للفترة الجاية/g, 'next period'], [/غير محسوبة/g, 'not counted'],
+      [/نجم المباراة/g, 'Star player'], [/آخر مزامنة/g, 'Last sync'],
+      [new RegExp('قبل (\\d+) يوم', 'g'), '$1d ago'], [new RegExp('قبل (\\d+) د(?![' + A + '])', 'g'), '$1m ago'], [new RegExp('قبل (\\d+) س(?![' + A + '])', 'g'), '$1h ago'],
+      [new RegExp('(^|[^' + A + '])الحين(?![' + A + '])', 'g'), '$1just now'],
+      [new RegExp('^من (?=\\d)'), 'From '], [new RegExp(' لاعب(?![' + A + '])', 'g'), ' players'], [/ · الثاني /g, ' · Runner-up ']
+    ];
+    const MODE_RX = new RegExp(Object.keys(MODES).sort((a, b) => b.length - a.length).join('|'), 'g');
+    const tr = s => {
+      const t = s.trim(); if (!t || !/[؀-ۿ]/.test(t)) return s;
+      let o = EX[t];
+      if (o == null) { o = t; for (const [r, v] of RX) o = o.replace(r, v); o = o.replace(MODE_RX, m => MODES[m]); }
+      return o === t ? s : s.replace(t, o);
+    };
+    const doNode = n => {
+      if (n.nodeType === 3) { if (n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) return; const v = tr(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; return; }
+      if (n.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(n.nodeName)) return;
+      for (const a of ['placeholder', 'aria-label', 'title']) if (n.hasAttribute && n.hasAttribute(a)) { const v = tr(n.getAttribute(a)); if (v !== n.getAttribute(a)) n.setAttribute(a, v); }
+      for (const c of n.childNodes) doNode(c);
+    };
+    doNode(document.body);
+    new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') doNode(m.target); else m.addedNodes.forEach(doNode); } })
+      .observe(document.body, { subtree: true, childList: true, characterData: true });
+  }
 }
 </script>
 </body>
