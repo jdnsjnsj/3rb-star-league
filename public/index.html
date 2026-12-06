@@ -178,14 +178,16 @@ body::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 @media(max-width:600px){.pzg{gap:8px}.pz{padding:10px 4px 8px}.pz img{height:44px}.pz1 img{height:54px;margin-top:-6px}.pz b{font-size:15px}.pzh{font-size:20px}}
 /* فعالية الدبل */
 .evtw{margin-top:14px;margin-bottom:2px}
-.evt{position:relative;border:5px solid var(--edge);border-radius:24px;overflow:hidden;box-shadow:0 8px 0 var(--edge);background:radial-gradient(ellipse 70% 90% at 70% 50%,#5a2bd855,transparent 70%),linear-gradient(160deg,#2a1670,#140b45 60%,#0a0630);transition:background .8s}
+.evt{position:relative;border:5px solid var(--edge);border-radius:24px;overflow:hidden;box-shadow:0 8px 0 var(--edge),0 0 22px #ff4fd844;background:radial-gradient(ellipse 70% 90% at 70% 50%,#c23cff40,transparent 70%),radial-gradient(circle at 12% 20%,#ff4fd833,transparent 40%),linear-gradient(160deg,#3a1260,#1c0a3e 60%,#10062a);transition:background .8s}
+.evt::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,#ffb3ec 1.5px,transparent 2px),radial-gradient(circle,#9ff3ff 1.2px,transparent 1.8px);background-size:90px 90px,130px 130px;background-position:10px 20px,60px 70px;opacity:.35;animation:evtTw 3s ease-in-out infinite}
+@keyframes evtTw{50%{opacity:.7}}
 .evt::after{content:"";position:absolute;left:0;right:0;top:0;height:40%;background:linear-gradient(#ffffff14,#ffffff00);pointer-events:none}
-.evt[data-ph=on]{background:radial-gradient(ellipse 70% 90% at 70% 50%,#ffd21f44,transparent 70%),linear-gradient(160deg,#1d4fd8,#0f2c8f 60%,#2a1380);box-shadow:0 8px 0 var(--edge),0 0 30px #ffd21f66;animation:evtGlow 2.4s ease-in-out infinite}
+.evt[data-ph=on]{background:radial-gradient(ellipse 70% 90% at 70% 50%,#ff4fd855,transparent 70%),radial-gradient(circle at 15% 80%,#7af0ff33,transparent 45%),linear-gradient(160deg,#8a1fd1,#4b108f 55%,#2a0a63);box-shadow:0 8px 0 var(--edge),0 0 30px #ff4fd899;animation:evtGlow 2.4s ease-in-out infinite}
 .evt[data-ph=end]{background:linear-gradient(160deg,#33395a,#1c2036);filter:saturate(.6)}
-@keyframes evtGlow{50%{box-shadow:0 8px 0 var(--edge),0 0 46px #ffd21faa}}
-.evt-bar{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:8px 16px;background:#0006;border-bottom:3px solid var(--edge);font:400 18px "Lilita One",Cairo,sans-serif;letter-spacing:1px;direction:ltr;justify-content:flex-end}
-.evt-live{width:10px;height:10px;border-radius:50%;background:#a78bff;box-shadow:0 0 8px #a78bff}
-.evt[data-ph=on] .evt-live{background:#3fe47f;box-shadow:0 0 10px #3fe47f;animation:blink 1s infinite}
+@keyframes evtGlow{50%{box-shadow:0 8px 0 var(--edge),0 0 50px #ff4fd8cc,0 0 20px #7af0ff66}}
+.evt-bar{position:relative;z-index:1;display:flex;align-items:center;gap:8px;padding:8px 16px;background:#0006;border-bottom:3px solid var(--edge);font:400 18px "Lilita One",Cairo,sans-serif;letter-spacing:1px;direction:ltr;justify-content:flex-end;color:#ffd6f5;text-shadow:0 0 8px #ff4fd8}
+.evt-live{width:10px;height:10px;border-radius:50%;background:#ff8ae6;box-shadow:0 0 8px #ff4fd8}
+.evt[data-ph=on] .evt-live{background:#7af0ff;box-shadow:0 0 10px #7af0ff;animation:blink 1s infinite}
 .evt[data-ph=end] .evt-live{background:#8a8fa3;box-shadow:none}
 @keyframes blink{50%{opacity:.3}}
 .evt-body{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}
@@ -194,18 +196,18 @@ body::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
 .evt-msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-weight:700;font-size:14px;text-align:center;padding:10px}
 .evt-msg:empty{display:none}
 .evt-info{padding:18px 22px 22px;text-align:center}
-.evt-t{font-family:"Lilita One",sans-serif;font-weight:400;font-size:44px;line-height:1;color:#ffd21f;-webkit-text-stroke:4px var(--edge);paint-order:stroke fill;text-shadow:0 5px 0 var(--edge);direction:ltr;margin:0}
-.evt[data-ph=lock] .evt-t{color:#c9b8ff}
+.evt-t{font-family:"Lilita One",sans-serif;font-weight:400;font-size:44px;line-height:1;color:#ff6ad5;filter:drop-shadow(0 0 10px #ff4fd8aa);-webkit-text-stroke:4px var(--edge);paint-order:stroke fill;text-shadow:0 5px 0 var(--edge);direction:ltr;margin:0}
+.evt[data-ph=lock] .evt-t{color:#e0b8ff;filter:drop-shadow(0 0 8px #c23cff88)}
 .evt[data-ph=end] .evt-t{color:#b8bdd1}
-.evt-br{font-family:"Lilita One",sans-serif;font-size:34px;letter-spacing:3px;margin-top:6px;color:#fff;text-shadow:0 0 18px #a78bffcc,0 4px 0 var(--edge);direction:ltr}
-.evt[data-ph=on] .evt-br{text-shadow:0 0 22px #ffd21fcc,0 4px 0 var(--edge)}
+.evt-br{font-family:"Lilita One",sans-serif;font-size:34px;letter-spacing:3px;margin-top:6px;color:#fff;text-shadow:0 0 14px #ff4fd8,0 0 28px #c23cffaa,0 4px 0 var(--edge);direction:ltr}
+.evt[data-ph=on] .evt-br{text-shadow:0 0 14px #7af0ff,0 0 30px #ff4fd8,0 4px 0 var(--edge)}
 .evt-p{margin:10px 0 2px;font-weight:800;font-size:17px}
-.evt-p b{color:#ffd21f}
+.evt-p b{color:#ff8ae6;text-shadow:0 0 8px #ff4fd8}
 .evt-s{display:block;color:var(--mute);font-weight:700;font-size:12px}
-.evt-cd{margin:14px auto 0;display:inline-flex;align-items:center;gap:12px;background:#0007;border:3px solid var(--edge);border-radius:16px;padding:8px 16px}
+.evt-cd{margin:14px auto 0;display:inline-flex;align-items:center;gap:12px;background:#0007;border:3px solid #ff4fd8;box-shadow:0 0 12px #ff4fd866,inset 0 0 10px #ff4fd833;border-radius:16px;padding:8px 16px}
 .evt-cd span{font-weight:800;font-size:14px;color:var(--mute)}
 .evt-cd b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:30px;color:#fff;letter-spacing:1px}
-.evt[data-ph=on] .evt-cd b{color:#ffd21f}
+.evt[data-ph=on] .evt-cd b{color:#7af0ff;text-shadow:0 0 10px #7af0ff}
 @media(max-width:700px){.evt-body{grid-template-columns:1fr}.evt-stage{height:250px}.evt-info{padding:4px 14px 18px}.evt-t{font-size:34px}.evt-br{font-size:28px}.evt-cd b{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.evt[data-ph=on]{animation:none}}
 </style>
@@ -544,23 +546,23 @@ function evBuild(T) {
   const S = new T.Scene(), C = new T.PerspectiveCamera(30, 1, .1, 60);
 
   // إضاءة سينمائية
-  const hemi = new T.HemisphereLight(0x9fb6ff, 0x1a0b3a, .5); S.add(hemi);
+  const hemi = new T.HemisphereLight(0xffc6f0, 0x2a0b4a, .55); S.add(hemi);
   const spot = new T.SpotLight(0xffffff, 90, 18, .42, .55, 1.6);
   spot.position.set(1.6, 6.5, 3.2); spot.target.position.set(0, .9, 0); spot.castShadow = true;
   spot.shadow.mapSize.set(mob ? 512 : 1024, mob ? 512 : 1024); spot.shadow.bias = -.0004; S.add(spot, spot.target);
-  const rim = new T.PointLight(0x9b5cff, 14, 9); rim.position.set(-2.4, 2.6, -1.8); S.add(rim);
-  const fill = new T.PointLight(0x5aa0ff, 6, 9); fill.position.set(2.6, 1.2, 2.4); S.add(fill);
+  const rim = new T.PointLight(0xff4fd8, 16, 9); rim.position.set(-2.4, 2.6, -1.8); S.add(rim);
+  const fill = new T.PointLight(0x7af0ff, 8, 9); fill.position.set(2.6, 1.2, 2.4); S.add(fill);
 
   // المنصة
-  const platMat = new T.MeshStandardMaterial({ color: 0x1b3c9e, roughness: .45, metalness: .25 });
+  const platMat = new T.MeshStandardMaterial({ color: 0x3a1470, roughness: .35, metalness: .3 });
   const plat = new T.Mesh(new T.CylinderGeometry(1.55, 1.75, .36, 48), platMat); plat.position.y = .18; plat.receiveShadow = true; plat.castShadow = true; S.add(plat);
-  const ringMat = new T.MeshStandardMaterial({ color: 0xffd21f, emissive: 0xffb800, emissiveIntensity: .5, roughness: .3, metalness: .6 });
+  const ringMat = new T.MeshStandardMaterial({ color: 0xff6ad5, emissive: 0xff2fc8, emissiveIntensity: .6, roughness: .3, metalness: .3 });
   const ring = new T.Mesh(new T.TorusGeometry(1.57, .055, 10, 64), ringMat); ring.rotation.x = Math.PI / 2; ring.position.y = .36; S.add(ring);
   const floor = new T.Mesh(new T.CircleGeometry(3.2, 40), new T.ShadowMaterial({ opacity: .35 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; S.add(floor);
 
   // الشخصية: كأس ذهبي بعيون (تصميم أصلي)
-  const gold = new T.MeshStandardMaterial({ color: 0xffc22e, metalness: .45, roughness: .3, emissive: 0x6b4300, emissiveIntensity: .35 });
-  const dark = new T.MeshStandardMaterial({ color: 0x241050, roughness: .6 });
+  const gold = new T.MeshStandardMaterial({ color: 0xff8ad8, metalness: .35, roughness: .22, emissive: 0x8a0f6a, emissiveIntensity: .35 });
+  const dark = new T.MeshStandardMaterial({ color: 0x3a0f5c, roughness: .5 });
   const white = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .35 });
   const ink = new T.MeshStandardMaterial({ color: 0x061650, roughness: .3 });
   const M = new T.Group(), body = new T.Group(); M.add(body); M.position.y = .36; S.add(M);
@@ -578,11 +580,14 @@ function evBuild(T) {
     const p = new T.Mesh(new T.SphereGeometry(.085, 16, 12), ink); p.position.set(sx * .23, 1.29, .75); body.add(p); pupils.push(p);
   }
   const mouth = new T.Mesh(new T.TorusGeometry(.12, .025, 8, 20, Math.PI), ink); mouth.rotation.z = Math.PI; mouth.position.set(0, 1.08, .74); body.add(mouth);
-  const star = new T.Mesh(new T.OctahedronGeometry(.16, 0), new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffe680, emissiveIntensity: .9 })); star.position.y = 2.2; body.add(star);
+  const star = new T.Mesh(new T.OctahedronGeometry(.16, 0), new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0x7af0ff, emissiveIntensity: 1 }));
+  const hs = new T.Shape(); hs.moveTo(0, .25); hs.bezierCurveTo(0, .3, -.05, .45, -.25, .45); hs.bezierCurveTo(-.55, .45, -.55, .1, -.55, .1); hs.bezierCurveTo(-.55, -.08, -.35, -.3, 0, -.5); hs.bezierCurveTo(.35, -.3, .55, -.08, .55, .1); hs.bezierCurveTo(.55, .1, .55, .45, .25, .45); hs.bezierCurveTo(.08, .45, 0, .3, 0, .25);
+  const hg = new T.ExtrudeGeometry(hs, { depth: .12, bevelEnabled: true, bevelSize: .04, bevelThickness: .04, bevelSegments: 2 }); hg.center();
+  const hearts = []; for (let i = 0; i < 6; i++) { const h = new T.Mesh(hg, new T.MeshStandardMaterial({ color: i % 2 ? 0xff6ad5 : 0xc77dff, emissive: i % 2 ? 0xff2fc8 : 0x8a3cff, emissiveIntensity: .7, roughness: .3 })); const sc = .18 + (i % 3) * .05; h.scale.setScalar(sc); h.userData = { a: i / 6 * Math.PI * 2, r: 1.9 + (i % 2) * .35, y: .9 + (i % 3) * .55, s: .25 + (i % 3) * .08 }; S.add(h); hearts.push(h); } star.position.y = 2.2; body.add(star);
 
   // القفل الثلاثي الأبعاد
   const L = new T.Group(); L.position.set(0, .9, 1.3); L.scale.setScalar(.9); S.add(L);
-  const lockMat = new T.MeshStandardMaterial({ color: 0x9b7bff, metalness: .8, roughness: .3, emissive: 0x3a1f8f, emissiveIntensity: .35 });
+  const lockMat = new T.MeshStandardMaterial({ color: 0xc89bff, metalness: .6, roughness: .25, emissive: 0x5a1fa8, emissiveIntensity: .45 });
   const sh = new T.Shape(); const W = .42, H = .36, r = .1;
   sh.moveTo(-W + r, -H); sh.lineTo(W - r, -H); sh.quadraticCurveTo(W, -H, W, -H + r); sh.lineTo(W, H - r); sh.quadraticCurveTo(W, H, W - r, H); sh.lineTo(-W + r, H); sh.quadraticCurveTo(-W, H, -W, H - r); sh.lineTo(-W, -H + r); sh.quadraticCurveTo(-W, -H, -W + r, -H);
   const lb = new T.Mesh(new T.ExtrudeGeometry(sh, { depth: .22, bevelEnabled: true, bevelSize: .03, bevelThickness: .03, bevelSegments: 3 }), lockMat); lb.position.z = -.11; lb.castShadow = true; L.add(lb);
@@ -593,7 +598,7 @@ function evBuild(T) {
   // جزيئات فتح القفل
   const N = mob ? 90 : 160, pos = new Float32Array(N * 3), vel = [];
   const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(pos, 3));
-  const pm = new T.PointsMaterial({ color: 0xffd21f, size: mob ? .09 : .07, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
+  const pm = new T.PointsMaterial({ color: 0xff8ae6, size: mob ? .09 : .07, transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending });
   const parts = new T.Points(pg, pm); S.add(parts);
   let burstT = -1;
   const burst = () => { for (let i = 0; i < N; i++) { pos[i * 3] = L.position.x; pos[i * 3 + 1] = L.position.y; pos[i * 3 + 2] = L.position.z; const a = Math.random() * Math.PI * 2, b = Math.random() * Math.PI, s = 1.5 + Math.random() * 2.5; vel[i] = [Math.cos(a) * Math.sin(b) * s, Math.abs(Math.cos(b)) * s + 1, Math.sin(a) * Math.sin(b) * s]; } pg.attributes.position.needsUpdate = true; burstT = 0; };
@@ -615,10 +620,10 @@ function evBuild(T) {
   function phase(p, animate) {
     ph = p;
     const lit = p === 'on';
-    spot.color.set(lit ? 0xfff1c4 : p === 'end' ? 0xb8bdd1 : 0xd8ccff); spot.intensity = lit ? 120 : p === 'end' ? 45 : 70;
-    rim.color.set(lit ? 0xffc533 : p === 'end' ? 0x667 : 0x9b5cff); hemi.intensity = lit ? .8 : .45;
+    spot.color.set(lit ? 0xffe6f8 : p === 'end' ? 0xb8bdd1 : 0xe6c8ff); spot.intensity = lit ? 120 : p === 'end' ? 45 : 70;
+    rim.color.set(lit ? 0xff4fd8 : p === 'end' ? 0x667 : 0xc23cff); hemi.intensity = lit ? .85 : .5;
     ringMat.emissiveIntensity = lit ? 1.2 : .35;
-    gold.color.set(p === 'end' ? 0x9aa0b5 : 0xffc22e); gold.emissiveIntensity = p === 'end' ? 0 : lit ? .45 : .3;
+    gold.color.set(p === 'end' ? 0x9aa0b5 : 0xff8ad8); gold.emissiveIntensity = p === 'end' ? 0 : lit ? .45 : .3;
     if (p === 'lock') { L.visible = true; L.scale.setScalar(.9); shackle.position.y = H; shackle.rotation.y = 0; unlockT = -1; }
     else if (animate) { unlockT = 0; }
     else { L.visible = false; }
@@ -640,6 +645,7 @@ function evBuild(T) {
     for (const e of eyes) e.scale.y += ((sleepy ? .35 : 1) * blink - e.scale.y) * .2;
     for (const p of pupils) p.position.x = Math.sign(p.position.x) * .23 + Math.sin(t * .7) * .03;
     star.rotation.y += dt * 1.5; star.position.y = 2.2 + Math.sin(t * 2) * .05;
+    for (const h of hearts) { const u = h.userData, a = u.a + t * u.s * (ph === 'on' ? 1.6 : .7); h.position.set(Math.cos(a) * u.r, u.y + Math.sin(t * 1.3 + u.a) * .15, Math.sin(a) * u.r * .6 - .4); h.rotation.y = t * 1.2 + u.a; h.visible = ph !== 'end'; }
     // القفل
     if (L.visible && unlockT < 0) { L.position.y = .9 + Math.sin(t * 1.6) * .05; L.rotation.y = Math.sin(t * .9) * .25; }
     if (unlockT >= 0) {
