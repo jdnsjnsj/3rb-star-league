@@ -109,12 +109,32 @@ function saveLog(tag) {
 }
 
 // نعيد حساب نقاط كل لاعب من سجل مبارياته (يمنع أي احتساب مكرر بعد إعادة التشغيل)
+// ───────── الفعاليات (دبل كؤوس على بطل معيّن) ─────────
+state.events ||= [];
+const evMult = m => {                                     // ×2 لفوز البطل خلال وقت الفعالية (وقت المباراة الرسمي)
+  if (!m.brawler || !(m.tc > 0)) return 1;
+  for (const e of state.events) {
+    const on = e.startAt + e.lockMs, off = on + e.activeMs;
+    if (m.brawler.name === e.brawler && m.t >= on && m.t < off) return e.mult || 2;
+  }
+  return 1;
+};
+function startEvent(o = {}) {
+  const e = { id: Date.now().toString(36), brawler: String(o.brawler || 'COLETTE').toUpperCase(), label: o.label || 'Colette',
+    startAt: Date.now(), lockMs: (+o.lockMin || 120) * 60e3, activeMs: (+o.activeMin || 120) * 60e3, mult: 2 };
+  state.events.push(e); state.events = state.events.slice(-10); save(); cache = null; broadcast(); return e;
+}
+function publicEvent() {
+  const e = state.events[state.events.length - 1];
+  return e ? { id: e.id, brawler: e.brawler, label: e.label, startAt: e.startAt, unlockAt: e.startAt + e.lockMs, endAt: e.startAt + e.lockMs + e.activeMs, mult: e.mult } : null;
+}
+
 function recompute(p) {
   const l = getLog(p.tag), cur = state.week.id;
   let g = 0, n = 0, w = 0, lo = 0, lastGain = null;
   for (const m of l.list) {
     if (!m.counted || m.period !== cur) continue;
-    g += m.tc; n++;
+    g += m.tc * (m.mult || 1); n++;
     if (m.tc > 0) { w++; lastGain = m.t; } else if (m.tc < 0) lo++;
   }
   Object.assign(p, { gained: g, games: n, wins: w, losses: lo, lastGainAt: lastGain });
@@ -257,7 +277,7 @@ function processBattlelog(p, items, { initial = false } = {}) {
     if (m.tc === null) { m.counted = false; m.why = 'no-trophies'; }          // ودية/رانكد/تحديات: ما فيها كؤوس
     else if (m.t < cur.startedAt) { m.counted = false; m.why = 'previous-period'; }
     else if (m.t >= cur.endsAt) { m.counted = false; m.why = 'next-period'; }
-    else { m.counted = true; m.period = cur.id; counted.push(m); }
+    else { m.counted = true; m.period = cur.id; const x = evMult(m); if (x > 1) m.mult = x; counted.push(m); }
     l.list.push(m);
     p.lastMatchAt = Math.max(p.lastMatchAt || 0, m.t);
   }
@@ -265,7 +285,7 @@ function processBattlelog(p, items, { initial = false } = {}) {
   if (fresh.length) saveLog(p.tag);
   if (counted.length) {
     recompute(p);
-    for (const m of counted) state.feed.unshift({ tag: p.tag, name: p.name, delta: m.tc, at: m.t, mode: m.mode, result: m.result, rank: m.rank, brawler: m.brawler?.name || '' });
+    for (const m of counted) state.feed.unshift({ tag: p.tag, name: p.name, delta: m.tc * (m.mult || 1), mult: m.mult || 1, at: m.t, mode: m.mode, result: m.result, rank: m.rank, brawler: m.brawler?.name || '' });
     state.feed.sort((a, b) => b.at - a.at); state.feed = state.feed.slice(0, 40);
   }
   return counted.length;
@@ -357,6 +377,7 @@ function publicBoard() {
     registrationOpen: state.registrationOpen, mock: MOCK, live: true,
     players: ranking().map((p, i) => ({ r: i + 1, tag: p.tag, name: p.name, club: p.club, discord: p.discord, base: p.baseline, cur: p.current, g: p.gained, n: p.games || 0, w: p.wins || 0, l: p.losses || 0, sy: p.lastSyncAt || 0, gap: !!(p.gapAt && Date.now() - p.gapAt < DAY), bi: topBrawler(p) })),
     feed: state.feed.slice(0, 15),
+    event: publicEvent(),
     sync: syncInfo()
   };
 }
@@ -372,7 +393,7 @@ function broadcast() {
 function board() { cache ||= publicBoard(); cache.now = Date.now(); cache.sync = syncInfo(); cache.lastPoll = cache.sync.lastSync; return cache; }
 
 // ───────── HTTP ─────────
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp' };
 const rate = new Map();
 function limited(ip, max = 8) {
   const now = Date.now(), r = (rate.get(ip) || []).filter(t => now - t < 60e3);
@@ -450,6 +471,8 @@ const server = http.createServer(async (req, res) => {
       if (act === 'toggle') { state.registrationOpen = !!b.open; save(); broadcast(); return send(res, 200, { ok: true, registrationOpen: state.registrationOpen }); }
       if (act === 'reset-week') { rollWeek(); return send(res, 200, { ok: true }); }
       if (act === 'refresh') { for (const p of Object.values(state.players)) p.nextCheckAt = 0; return send(res, 200, { ok: true }); }
+      if (act === 'event-start') return send(res, 200, { ok: true, event: startEvent(b) });
+      if (act === 'event-stop') { state.events = state.events.slice(0, -1); save(); cache = null; broadcast(); return send(res, 200, { ok: true }); }
       if (act === 'clear-history') { state.history = []; save(); return send(res, 200, { ok: true }); }
       if (act === 'export') { const lg = {}; for (const t of Object.keys(state.players)) lg[t] = getLog(t); return send(res, 200, { state, logs: lg }); }
       return send(res, 404, { error: 'أمر مو معروف' });
@@ -514,5 +537,6 @@ server.listen(cfg.port, () => {
 });
 
 setInterval(checkWeek, 30e3);
+try { const f = path.join(DATA_DIR, 'event-start.json'); if (fs.existsSync(f)) { const o = JSON.parse(fs.readFileSync(f, 'utf8') || '{}'); fs.unlinkSync(f); const e = startEvent(o); console.log('🎉 فعالية بدأت:', e.brawler, new Date(e.startAt).toISOString()); } } catch (e) { console.log('[event]', e.message); }
 if (!MOCK) { setTimeout(loadBrawlers, 5e3); setInterval(loadBrawlers, 864e5); }
 setInterval(() => { for (const r of clients) r.write(': ping\n\n'); }, 25e3);
