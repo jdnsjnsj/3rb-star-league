@@ -143,14 +143,14 @@ const server = http.createServer(async (req, res) => {
       if (act === 'join' || act === 'login') {
         const f = pFails.get(ip);
         if (f && f.until > Date.now()) return send(res, 429, { error: 'محاولات كثيرة، جرّب بعد 10 دقايق' });
-        const uid = str(b.uid, 20).replace(/\s/g, ''), pin = str(b.pin, 4);
-        if (!/^\d{5,20}$/.test(uid)) return send(res, 400, { error: 'المعرّف (UID) لازم يكون أرقام بس' });
+        const uid = str(b.uid, 40).replace(/\s/g, '').replace(/^@/, '').toLowerCase(), pin = str(b.pin, 4);
+        if (!/^[a-z0-9_.]{2,32}$/.test(uid)) return send(res, 400, { error: 'اكتب يوزرك في الديسكورد صح (حروف إنقليزية وأرقام و _ و . بس)' });
         if (!/^\d{4}$/.test(pin)) return send(res, 400, { error: 'الرمز السري لازم يكون 4 أرقام' });
         let pl = db.board.players.find(x => x.uid === uid);
         if (act === 'join') {
           const name = str(b.name, 24); const av = Math.max(1, Math.min(8, Math.round(+b.av || 1)));
           if (name.length < 2) return send(res, 400, { error: 'اكتب اسمك في اللعبة' });
-          if (pl && pl.pin) return send(res, 409, { error: 'هذا المعرّف مسجّل من قبل، سجّل دخول' });
+          if (pl && pl.pin) return send(res, 409, { error: 'هذا اليوزر مسجّل من قبل، سجّل دخول' });
           const salt = crypto.randomBytes(8).toString('hex');
           if (!pl) { pl = { id: id(), uid, name, points: 0, avatar: '', joined: Date.now() }; db.board.players.push(pl); }
           else pl.name = name;
@@ -159,7 +159,7 @@ const server = http.createServer(async (req, res) => {
         } else {
           if (!pl || !pl.pin || !crypto.timingSafeEqual(Buffer.from(hashPin(pin, pl.salt), 'hex'), Buffer.from(pl.pin, 'hex'))) {
             const n = (f?.n || 0) + 1; pFails.set(ip, { n, until: n >= 6 ? Date.now() + 10 * 60e3 : 0 });
-            return send(res, 401, { error: 'المعرّف أو الرمز السري غلط' });
+            return send(res, 401, { error: 'اليوزر أو الرمز السري غلط' });
           }
           pFails.delete(ip);
         }
