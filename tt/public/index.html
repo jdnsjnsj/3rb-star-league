@@ -446,6 +446,13 @@ body::after{background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(255,59,9
 .crop input[type=range]{width:min(280px,100%);accent-color:#fff;margin-bottom:16px}
 .crop .row2{display:flex;gap:10px;justify-content:center}
 @media (max-width:420px){.avpick{gap:8px}.avpick .plus{font-size:36px}}
+/* wide weapon images */
+.bc.k-w{padding-block:12px}
+.bc.k-w .bm{width:168px;height:94px}
+.bc.k-w .bm img{object-fit:contain;padding:4px}
+.att .ah .bm{width:140px;height:78px}
+.att .ah .bm img{object-fit:contain;padding:3px}
+@media (max-width:860px){.bc.k-w .bm{width:48%;max-width:190px;height:auto;aspect-ratio:16/9}.att .ah .bm{width:120px;height:68px}}
 </style>
 </head>
 <body>
@@ -626,7 +633,7 @@ function phd(kind, name, col) {
 }
 const pic = (kind, name, col, alt) => { const u = AS(kind + ':' + slug(name)); return u ? `<img src="${esc(u)}" alt="${esc(alt || name)}" loading="lazy" decoding="async">` : phd(kind, name, col); };
 const mini = (kind, name) => `<span class="mini">${pic(kind, name)}</span>`;
-const card = (kind, o, ok, col) => `<div class="bc ${ok ? 'ok' : 'ban'} rv"><div class="bm">${pic(kind, o.en, col)}${ok ? '' : '<i class="no"></i>'}</div><div class="n"><b>${esc(o.en)}</b>${o.ar ? `<small>${esc(o.ar)}</small>` : ''}${o.note ? `<small> · ${esc(o.note)}</small>` : ''}</div><span class="st ${ok ? 'v' : 'x'}">${ok ? '✓' : '✕'}</span></div>`;
+const card = (kind, o, ok, col) => `<div class="bc k-${kind} ${ok ? 'ok' : 'ban'} rv"><div class="bm">${pic(kind, o.en, col)}${ok ? '' : '<i class="no"></i>'}</div><div class="n"><b>${esc(o.en)}</b>${o.ar ? `<small>${esc(o.ar)}</small>` : ''}${o.note ? `<small> · ${esc(o.note)}</small>` : ''}</div><span class="st ${ok ? 'v' : 'x'}">${ok ? '✓' : '✕'}</span></div>`;
 const grp2 = (g, ok, kind) => `<div class="grp"><div class="gh rv"><b class="sv">${esc(g.en)}</b><span>${esc(g.ar || '')}</span><i></i><em>${(g.items || []).length}</em></div><div class="cards">${(g.items || []).map(o => card(kind, o, ok, PCOL[g.color])).join('')}</div></div>`;
 const mapCard = (name, sub, attrs = '', extra = '') => `<div class="mc rv ${extra}" ${attrs}>${pic('map', name)}${extra.includes('vet') ? '<i class="no"></i>' : ''}<div class="mn"><b>${esc(name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>`;
 
