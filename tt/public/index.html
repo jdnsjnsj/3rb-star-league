@@ -221,6 +221,14 @@ footer b{font-family:Cinzel;letter-spacing:.14em;color:var(--mute)}
 }
 
 /* ===== v2 brighter theme ===== */
+.rkl{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:3px;font-size:11px;color:var(--mute);font-weight:700;flex-wrap:wrap}
+.rkl img{width:20px;height:20px;object-fit:contain}
+.rkl em{font-style:normal;font:800 10px Cinzel;color:#ffd54a;border:1px solid rgba(255,213,74,.4);border-radius:99px;padding:1px 6px}
+.row .rkl{justify-content:flex-start;margin-top:1px}
+.uidrow{display:flex;gap:8px}.uidrow input{flex:1}.uidrow .btn{padding:0 18px;border-radius:12px}
+.gprev{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;margin:-2px 0 12px;background:rgba(91,227,143,.08);border:1px solid rgba(91,227,143,.35)}
+.gprev .av{width:58px;height:58px;margin:0}.gprev b{display:block;font-size:17px}.gprev .rkl{justify-content:flex-start}.gprev small{color:var(--ok);font-weight:700}
+.avpick button img{width:100%;height:100%;border-radius:50%;object-fit:cover}
 :root{--card:rgba(255,255,255,.055);--card2:rgba(22,22,28,.92);--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.22);--acc:#ff3b5c;--acc2:#ff8a3d;--mute:#a9adb8}
 body::after{background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(255,59,92,.22),transparent 65%),radial-gradient(ellipse 60% 40% at 100% 100%,rgba(90,120,255,.12),transparent 70%),linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.55))}
 .nav{background:rgba(8,8,12,.7)}
@@ -311,7 +319,7 @@ const T = {
   stNote: ['أي سكورستريك غير هذي ممنوع.', 'Every other scorestreak is banned.'],
   wNote: ['هذي الأسلحة ممنوعة بالكامل في السكرمات.', 'These weapons are fully banned in scrims.'],
   history: ['سجل النقاط', 'Points history'], noHist: ['ما فيه سجل للحين', 'No history yet'], by: ['بواسطة', 'by'],
-  ft: ['قاعدة بيانات السكرمات', 'Scrim database'], fan: ['موقع جماهيري غير رسمي، وما له علاقة بـ Activision.', 'Unofficial fan site, not affiliated with Activision.'], src: ['المصدر', 'Source'], updated: ['آخر تحديث', 'Last update'], me: ['حسابي', 'My account'], login: ['دخول', 'Login'], join: ['تسجيل جديد', 'Register'], uid: ['المعرّف في اللعبة (UID)', 'In-game UID'], gname: ['اسمك في اللعبة', 'Your in-game name'], pin: ['رمز سري (4 أرقام) عشان محد يدخل حسابك', '4-digit PIN to protect your account'], pickAv: ['اختر صورتك', 'Pick your avatar'], save: ['حفظ', 'Save'], logout: ['تسجيل خروج', 'Log out'], saved: ['انحفظ ✓', 'Saved ✓'], rank: ['ترتيبك', 'Your rank'], meNote: ['سجّل بمعرّفك في كود موبايل واختر صورتك، وتطلع في الترتيب.', 'Register with your CODM UID, pick an avatar and appear on the board.']
+  ft: ['قاعدة بيانات السكرمات', 'Scrim database'], fan: ['موقع جماهيري غير رسمي، وما له علاقة بـ Activision.', 'Unofficial fan site, not affiliated with Activision.'], src: ['المصدر', 'Source'], updated: ['آخر تحديث', 'Last update'], me: ['حسابي', 'My account'], login: ['دخول', 'Login'], join: ['تسجيل جديد', 'Register'], uid: ['المعرّف في اللعبة (UID)', 'In-game UID'], gname: ['اسمك في اللعبة', 'Your in-game name'], pin: ['رمز سري (4 أرقام) عشان محد يدخل حسابك', '4-digit PIN to protect your account'], pickAv: ['اختر صورتك', 'Pick your avatar'], save: ['حفظ', 'Save'], logout: ['تسجيل خروج', 'Log out'], saved: ['انحفظ ✓', 'Saved ✓'], rank: ['ترتيبك', 'Your rank'], check: ['تحقق', 'Check'], found: ['لقينا حسابك ✓ تقدر تستخدم صورتك من اللعبة', 'Account found ✓ you can use your in-game picture'], nf: ['ما لقينا حساب بهذا المعرّف، تأكد منه', 'No account found for this UID'], gUnav: ['ما قدرنا نوصل لبيانات اللعبة الحين، اكتب اسمك واختر صورة', 'Could not reach game data now, type your name and pick an avatar'], meNote: ['سجّل بمعرّفك في كود موبايل واختر صورتك، وتطلع في الترتيب.', 'Register with your CODM UID, pick an avatar and appear on the board.']
 };
 const t = k => (T[k] || [k, k])[LANG === 'en' ? 1 : 0];
 const L = (o, k = 'ar') => LANG === 'en' ? (o.en || o[k] || '') : (o[k] || o.en || '');
@@ -331,7 +339,8 @@ const IC = {
 };
 const AVS = ["<path d=\"M22 66 18 32l18 16 14-24 14 24 18-16-4 34zM24 71h52v7H24z\"/>", "<path fill-rule=\"evenodd\" d=\"M50 18c-17 0-29 12-29 28 0 9 4 15 10 19v12h8v-6h5v6h12v-6h5v6h8V65c6-4 10-10 10-19 0-16-12-28-29-28zM38 42a7 7 0 1 1 0 15 7 7 0 0 1 0-15zm24 0a7 7 0 1 1 0 15 7 7 0 0 1 0-15zM50 58l5 8h-10z\"/>", "<g fill=\"none\" stroke-width=\"6\"><circle cx=\"50\" cy=\"50\" r=\"22\"/><path d=\"M50 16v18M50 66v18M16 50h18M66 50h18\"/></g><circle cx=\"50\" cy=\"50\" r=\"4\"/>", "<path d=\"M50 16c5 15 21 21 21 40a21 21 0 0 1-42 0c0-10 6-17 10-23 1 8 5 12 9 13-3-10 0-21 2-30z\"/>", "<path d=\"M57 14 29 55h17l-6 31 30-43H53z\"/>", "<g fill=\"none\" stroke-width=\"6\" stroke-linecap=\"round\"><path d=\"M27 27l46 46M73 27 27 73M62 79l17-17M21 62l17 17\"/></g>", "<path d=\"M57 20a31 31 0 1 0 24 47 25 25 0 1 1-24-47z\"/><path d=\"M68 26l3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z\"/>", "<path d=\"M30 32h40l13 16-33 36-33-36z\"/><path fill=\"none\" stroke=\"#0a0a0c\" stroke-width=\"2.5\" d=\"M17 48h66M38 32l-5 16 17 36 17-36-5-16M33 48l17-16 17 16\"/>"];
 const avSvg = n => `<svg class="avs" viewBox="0 0 100 100" fill="#dfe3ea" stroke="#dfe3ea">${AVS[(n || 1) - 1] || AVS[0]}</svg>`;
-const avIn = p => p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : p.av ? avSvg(p.av) : esc((p.name || '?').trim().charAt(0).toUpperCase());
+const avIn = p => p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : (!p.av && p.pic) ? `<img src="${esc(p.pic)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : p.av ? avSvg(p.av) : esc((p.name || '?').trim().charAt(0).toUpperCase());
+const rankTag = p => (p.rankImg || p.level) ? `<div class="rkl">${p.rankImg ? `<img src="${esc(p.rankImg)}" alt="" referrerpolicy="no-referrer">` : ''}${p.rank ? `<span>${esc(p.rank)}</span>` : ''}${p.level ? `<em>LV ${p.level}</em>` : ''}</div>` : '';
 const ico = k => `<div class="ico"><svg viewBox="0 0 24 24">${IC[k]}</svg></div>`;
 const SECTIONS = [
   ['top', 'TOP'], ['me', 'MY ACCOUNT'], ['builds', 'WEAPON BUILDS'], ['maps', 'MODES & MAPS'], ['weapons', 'WEAPONS'], ['atts', 'ATTACHMENTS'], ['equipment', 'EQUIPMENT'],
@@ -365,8 +374,8 @@ const PAGES = {
   top() {
     const P = D.board.players, tier = i => i === 0 ? 'LEGENDARY' : i === 1 ? 'MASTER' : i === 2 ? 'ELITE' : 'RANKED';
     const av = p => `<div class="av">${avIn(p)}</div>`;
-    const pod = [1, 0, 2].map(i => P[i] ? `<div class="pod p${i + 1}" data-p="${P[i].id}"><span class="rk">${i + 1}</span>${av(P[i])}<div class="nm"><bdi>${esc(P[i].name)}</bdi></div><div class="pts">${P[i].points}<small>${t('pts')}</small></div><span class="tier">${tier(i)}</span></div>` : '<div></div>').join('');
-    const rows = P.slice(3).map((p, j) => `<div class="row" data-p="${p.id}"><span class="r">${j + 4}</span>${av(p)}<span class="nm"><bdi>${esc(p.name)}</bdi></span><span class="pts">${p.points}<small>${t('pts')}</small></span></div>`).join('');
+    const pod = [1, 0, 2].map(i => P[i] ? `<div class="pod p${i + 1}" data-p="${P[i].id}"><span class="rk">${i + 1}</span>${av(P[i])}<div class="nm"><bdi>${esc(P[i].name)}</bdi></div>${rankTag(P[i])}<div class="pts">${P[i].points}<small>${t('pts')}</small></div><span class="tier">${tier(i)}</span></div>` : '<div></div>').join('');
+    const rows = P.slice(3).map((p, j) => `<div class="row" data-p="${p.id}"><span class="r">${j + 4}</span>${av(p)}<span class="nm"><bdi>${esc(p.name)}</bdi>${rankTag(p)}</span><span class="pts">${p.points}<small>${t('pts')}</small></span></div>`).join('');
     const rec = D.recent.filter(r => r.delta).slice(0, 12).map(r => `<div><span class="d ${r.delta > 0 ? 'p' : 'm'}">${r.delta > 0 ? '+' : ''}${r.delta}</span><span><bdi>${esc(r.name)}</bdi>${r.reason ? ` · <span style="color:var(--mute)">${esc(r.reason)}</span>` : ''}</span><small>${ago(r.at)}</small></div>`).join('');
     return `<div class="wrap page">${head('top', esc(D.board.title || 'TOP'), esc(LANG === 'en' ? 'Top players' : (D.board.titleAr || t('top'))))}
       ${D.board.moderators ? `<div class="mods">${t('mods')}: <b>${esc(D.board.moderators)}</b></div>` : ''}
@@ -413,21 +422,23 @@ const PAGES = {
       ${D.settings.rulesSource ? `<p class="hint" style="margin-top:16px">${t('src')}: ${esc(D.settings.rulesSource)}</p>` : ''}</div>`;
   },
   me() {
-    const pick = sel => `<div class="avpick">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button type="button" data-av="${n}" class="${sel === n ? 'on' : ''}">${avSvg(n)}</button>`).join('')}</div>`;
+    const pick = (sel, gp) => `<div class="avpick">${gp ? `<button type="button" data-av="0" class="${sel === 0 ? 'on' : ''}"><img src="${esc(gp)}" alt="" referrerpolicy="no-referrer"></button>` : ''}${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button type="button" data-av="${n}" class="${sel === n ? 'on' : ''}">${avSvg(n)}</button>`).join('')}</div>`;
     if (ME) {
       const P = D.board.players, i = P.findIndex(x => x.id === ME.id);
-      state.av = state.av || ME.av || 1;
-      return `<div class="wrap page auth">${head('me', 'MY ACCOUNT', t('me'))}<div class="mecard"><div class="av">${avIn({ ...ME, av: state.av })}</div><h3 style="font-size:22px"><bdi>${esc(ME.name)}</bdi></h3><div style="color:var(--mute);direction:ltr">UID ${esc(ME.uid)}</div><div class="pts" style="font-size:28px">${ME.points}<small>${t('pts')}</small></div>${i >= 0 ? `<span class="tier">${t('rank')} #${i + 1}</span>` : ''}</div>
+      if (state.av == null) state.av = ME.av || (ME.pic ? 0 : 1);
+      return `<div class="wrap page auth">${head('me', 'MY ACCOUNT', t('me'))}<div class="mecard"><div class="av">${avIn({ ...ME, av: state.av })}</div><h3 style="font-size:22px"><bdi>${esc(ME.name)}</bdi></h3>${rankTag(ME)}<div style="color:var(--mute);direction:ltr">UID ${esc(ME.uid)}</div><div class="pts" style="font-size:28px">${ME.points}<small>${t('pts')}</small></div>${i >= 0 ? `<span class="tier">${t('rank')} #${i + 1}</span>` : ''}</div>
         <label class="fld"><span>${t('gname')}</span><input id="mName" maxlength="24" value="${esc(ME.name)}"></label>
-        ${ME.avatar ? '' : `<div class="fld"><span>${t('pickAv')}</span>${pick(state.av)}</div>`}
+        ${ME.avatar ? '' : `<div class="fld"><span>${t('pickAv')}</span>${pick(state.av, ME.pic)}</div>`}
         <div class="err" id="mErr"></div><div style="display:flex;gap:10px"><button class="btn" id="mSave">${t('save')}</button><button class="btn ghost" id="mOut">${t('logout')}</button></div></div>`;
     }
-    const tab = state.meTab || 'join'; state.av = state.av || 1;
+    const tab = state.meTab || 'join'; const G = state.g; if (state.av == null) state.av = G && G.pic ? 0 : 1;
     return `<div class="wrap page auth">${head('me', 'MY ACCOUNT', t('meNote'))}<div class="tabs2"><button data-mt="join" class="${tab === 'join' ? 'on' : ''}">${t('join')}</button><button data-mt="login" class="${tab === 'login' ? 'on' : ''}">${t('login')}</button></div>
-      <label class="fld"><span>${t('uid')}</span><input id="aUid" inputmode="numeric" maxlength="20" dir="ltr" placeholder="6723938517282815"></label>
-      ${tab === 'join' ? `<label class="fld"><span>${t('gname')}</span><input id="aName" maxlength="24"></label>` : ''}
+      <label class="fld"><span>${t('uid')}</span><div class="uidrow"><input id="aUid" inputmode="numeric" maxlength="20" dir="ltr" placeholder="6723938517282815" value="${esc(state.uid || '')}">${tab === 'join' ? `<button type="button" class="btn" id="aChk">${t('check')}</button>` : ''}</div></label>
+      ${tab === 'join' && G && G.found ? `<div class="gprev"><div class="av">${G.pic ? `<img src="${esc(G.pic)}" alt="" referrerpolicy="no-referrer">` : avSvg(1)}</div><div><b><bdi>${esc(G.nickname)}</bdi></b>${rankTag(G)}<small>${t('found')}</small></div></div>` : ''}
+      ${tab === 'join' && G && G.unavailable ? `<div class="hint">${t('gUnav')}</div>` : ''}
+      ${tab === 'join' ? `<label class="fld"><span>${t('gname')}</span><input id="aName" maxlength="24" value="${esc(G && G.found ? G.nickname : (state.nm || ''))}"></label>` : ''}
       <label class="fld"><span>${t('pin')}</span><input id="aPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" placeholder="••••"></label>
-      ${tab === 'join' ? `<div class="fld"><span>${t('pickAv')}</span>${pick(state.av)}</div>` : ''}
+      ${tab === 'join' ? `<div class="fld"><span>${t('pickAv')}</span>${pick(state.av, G && G.pic)}</div>` : ''}
       <div class="err" id="aErr"></div><button class="btn" id="aGo" style="width:100%">${tab === 'join' ? t('join') : t('login')}</button></div>`;
   },
   picker() {
@@ -517,7 +528,7 @@ document.addEventListener('click', e => {
     const pl = D.board.players.find(x => x.id === p.dataset.p); if (!pl) return;
     const i = D.board.players.indexOf(pl);
     const h = (D.recent || []).filter(r => r.id === pl.id);
-    return modal(`<div class="mbox"><button class="x">×</button><div style="text-align:center"><div class="av" style="width:90px;height:90px;font-size:32px">${avIn(pl)}</div><h3 style="font-size:22px"><bdi>${esc(pl.name)}</bdi></h3>${pl.uid ? `<div style="color:var(--mute);direction:ltr">UID ${esc(pl.uid)}</div>` : ''}<div class="pts" style="font-size:30px">${pl.points}<small>${t('pts')}</small></div><span class="tier">#${i + 1}</span></div><h4 style="margin:18px 0 6px;font:800 13px Cinzel;letter-spacing:.14em;color:#d7dae0">${t('history').toUpperCase()}</h4><div class="log">${h.length ? h.map(r => `<div><span class="d ${r.delta > 0 ? 'p' : 'm'}">${r.delta > 0 ? '+' : ''}${r.delta}</span><span>${esc(r.reason || '—')}</span><small>${ago(r.at)}</small></div>`).join('') : `<div style="color:var(--mute)">${t('noHist')}</div>`}</div></div>`);
+    return modal(`<div class="mbox"><button class="x">×</button><div style="text-align:center"><div class="av" style="width:90px;height:90px;font-size:32px">${avIn(pl)}</div><h3 style="font-size:22px"><bdi>${esc(pl.name)}</bdi></h3>${rankTag(pl)}${pl.uid ? `<div style="color:var(--mute);direction:ltr">UID ${esc(pl.uid)}</div>` : ''}<div class="pts" style="font-size:30px">${pl.points}<small>${t('pts')}</small></div><span class="tier">#${i + 1}</span></div><h4 style="margin:18px 0 6px;font:800 13px Cinzel;letter-spacing:.14em;color:#d7dae0">${t('history').toUpperCase()}</h4><div class="log">${h.length ? h.map(r => `<div><span class="d ${r.delta > 0 ? 'p' : 'm'}">${r.delta > 0 ? '+' : ''}${r.delta}</span><span>${esc(r.reason || '—')}</span><small>${ago(r.at)}</small></div>`).join('') : `<div style="color:var(--mute)">${t('noHist')}</div>`}</div></div>`);
   }
   const c = e.target.closest('[data-cls],[data-wc],[data-pm]');
   if (c) { if ('cls' in c.dataset) state.cls = c.dataset.cls; if ('wc' in c.dataset) state.wc = c.dataset.wc; if ('pm' in c.dataset) state.pm = c.dataset.pm; return render(true); }
@@ -539,14 +550,20 @@ function setMe(tok, me) { METOK = tok || ''; ME = me || null; try { tok ? localS
 function meBtn() { const b = $('#meBtn'); if (!b) return; b.innerHTML = ME ? `<span class="av">${avIn(ME)}</span><bdi>${esc(ME.name)}</bdi>` : `<span class="av">${avSvg(1)}</span>${t('login')}`; }
 async function meLoad() { if (!METOK) return meBtn(); try { const j = await meApi('get', { token: METOK }); ME = j.me; } catch (e) { if (e.code === 401) setMe('', null); } meBtn(); }
 document.addEventListener('click', async e => {
-  const mt = e.target.closest('[data-mt]'); if (mt) { state.meTab = mt.dataset.mt; return render(true); }
-  const avb = e.target.closest('[data-av]'); if (avb) { state.av = +avb.dataset.av; document.querySelectorAll('[data-av]').forEach(x => x.classList.toggle('on', x === avb)); const big = document.querySelector('.mecard .av'); if (big && ME && !ME.avatar) big.innerHTML = avSvg(state.av); return; }
+  const mt = e.target.closest('[data-mt]'); if (mt) { state.meTab = mt.dataset.mt; state.uid = $('#aUid')?.value || state.uid; return render(true); }
+  const avb = e.target.closest('[data-av]'); if (avb) { state.av = +avb.dataset.av; document.querySelectorAll('[data-av]').forEach(x => x.classList.toggle('on', x === avb)); const big = document.querySelector('.mecard .av'); if (big && ME && !ME.avatar) big.innerHTML = avIn({ ...ME, av: state.av }); return; }
+  if (e.target.closest('#aChk')) {
+    const err = $('#aErr'), b = $('#aChk'); err.textContent = ''; state.uid = $('#aUid').value.trim(); state.nm = $('#aName')?.value || '';
+    b.disabled = true; b.textContent = '…';
+    try { const r = await fetch('/api/codm/' + encodeURIComponent(state.uid)); const g = await r.json(); if (!r.ok) throw new Error(g.error || 'Error'); if (g.found === false) throw new Error(t('nf')); state.g = g; state.av = null; render(true); } catch (x) { err.textContent = x.message; b.disabled = false; b.textContent = t('check'); }
+    return;
+  }
   if (e.target.closest('#aGo')) {
     const tab = state.meTab || 'join', err = $('#aErr'); err.textContent = '';
-    try { const j = await meApi(tab, { uid: $('#aUid').value, pin: $('#aPin').value, name: $('#aName')?.value, av: state.av }); setMe(j.token, j.me); state.av = 0; await load(); location.hash = '#/me'; render(); } catch (x) { err.textContent = x.message; }
+    try { const j = await meApi(tab, { uid: $('#aUid').value, pin: $('#aPin').value, name: $('#aName')?.value, av: state.av }); setMe(j.token, j.me); state.av = null; state.g = null; await load(); location.hash = '#/me'; render(); } catch (x) { err.textContent = x.message; }
   }
   if (e.target.closest('#mSave')) { const err = $('#mErr'); err.textContent = ''; try { const j = await meApi('update', { token: METOK, name: $('#mName').value, av: state.av }); ME = j.me; meBtn(); await load(); err.style.color = 'var(--ok)'; err.textContent = t('saved'); } catch (x) { err.textContent = x.message; if (x.code === 401) { setMe('', null); render(); } } }
-  if (e.target.closest('#mOut')) { setMe('', null); state.av = 0; render(); }
+  if (e.target.closest('#mOut')) { setMe('', null); state.av = null; render(); }
 });
 load(); meLoad(); setInterval(() => { if (!document.hidden && route() === 'top') load(); }, 60000);
 </script>
