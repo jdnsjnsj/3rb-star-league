@@ -219,6 +219,61 @@ footer b{font-family:Cinzel;letter-spacing:.14em;color:var(--mute)}
   .items{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.it{padding:11px 10px;gap:8px}.it .n b{font-size:14px}.it .n small{font-size:12px}.st{width:26px;height:26px;font-size:13px}
   .maps{grid-template-columns:repeat(2,1fr)}.map{padding:18px 8px;font-size:14px}
 }
+
+/* ===== v2 brighter theme ===== */
+:root{--card:rgba(255,255,255,.055);--card2:rgba(22,22,28,.92);--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.22);--acc:#ff3b5c;--acc2:#ff8a3d;--mute:#a9adb8}
+body::after{background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(255,59,92,.22),transparent 65%),radial-gradient(ellipse 60% 40% at 100% 100%,rgba(90,120,255,.12),transparent 70%),linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.55))}
+.nav{background:rgba(8,8,12,.7)}
+.hero{padding:30px 0 10px}
+.hero .logo{width:min(190px,46vw);filter:drop-shadow(0 0 40px rgba(255,59,92,.35)) drop-shadow(0 10px 30px #000)}
+.hero h1{font-size:clamp(38px,7vw,68px)}
+.hero .tag{color:#fff;opacity:.85}
+.hero .tag::before,.hero .tag::after{background:linear-gradient(90deg,transparent,var(--acc))}
+.stats{display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.stats div{min-width:96px;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.stats b{display:block;font:900 24px Cinzel;color:#fff}
+.stats span{font-size:12px;color:var(--mute);font-weight:700}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:13px 26px;border-radius:999px;font:800 15px Cairo;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 10px 30px rgba(255,59,92,.35)}
+.cta:hover{transform:translateY(-2px)}
+.search input{background:rgba(255,255,255,.07);border-color:var(--line2);border-radius:999px}
+.tiles{grid-template-columns:repeat(4,1fr);gap:12px;padding:22px 0 50px}
+.tile{flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:150px;padding:16px;border-radius:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(255,255,255,.03) 60%);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.tile:hover{border-color:var(--c);box-shadow:0 12px 34px color-mix(in srgb,var(--c) 30%,transparent)}
+.tile .ico{width:48px;height:48px;border-radius:14px;border:0;background:var(--c);box-shadow:0 6px 18px color-mix(in srgb,var(--c) 45%,transparent)}
+.tile .ico svg{stroke:#fff;stroke-width:2}
+.tile b{font-size:14px;letter-spacing:.08em;margin-top:10px}
+.tile b.sv{background:none;color:#fff;-webkit-text-fill-color:#fff}
+.tile span{font-size:13px}
+.tile .go{display:none}
+.tile .cnt{top:14px;inset-inline-end:14px;font-size:12px;color:#fff;background:rgba(0,0,0,.35);padding:3px 9px;border-radius:99px}
+.ph .ico{background:var(--c,var(--acc));border:0}
+.ph .ico svg{stroke:#fff}
+.ph h2.sv{background:linear-gradient(180deg,#fff,#cfd3da);-webkit-background-clip:text;background-clip:text}
+.ph{border-bottom:2px solid color-mix(in srgb,var(--c,var(--acc)) 50%,transparent)}
+.it{background:var(--card);border-radius:14px}
+.it:has(.st.x){background:linear-gradient(90deg,rgba(255,77,94,.09),var(--card) 60%)}
+.it:has(.st.v){background:linear-gradient(90deg,rgba(91,227,143,.09),var(--card) 60%)}
+.chip.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.btn{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-radius:999px}
+.btn.ghost{background:transparent;color:#fff}
+.tabs2 button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.pod.p1{border-color:#ffd54a;box-shadow:0 0 40px rgba(255,213,74,.18)}
+.pod.p1 .rk{background:linear-gradient(#ffe58a,#f2b81c)}
+.pod.p3 .rk{background:linear-gradient(#ffc08a,#d9692a)}
+.p1 .av{border-color:#ffd54a}
+.map{background:linear-gradient(160deg,rgba(255,59,92,.14),rgba(255,255,255,.03));border-color:rgba(255,59,92,.25)}
+.rule .no,.pod .rk{color:#000}
+.rule .no{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff}
+.bnav{display:none}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){
+  .tiles{grid-template-columns:repeat(2,1fr);gap:10px}.tile{min-height:132px;padding:14px}
+  .bnav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:rgba(10,10,14,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+  .bnav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--mute);padding:4px 8px;border-radius:12px}
+  .bnav a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .bnav a.on{color:#fff}.bnav a.on svg{stroke:var(--acc)}
+  footer{padding-bottom:90px}
+}
 </style>
 </head>
 <body>
@@ -233,6 +288,7 @@ footer b{font-family:Cinzel;letter-spacing:.14em;color:var(--mute)}
   <button class="lang" id="lang">EN</button>
 </div></nav>
 <main id="app"></main>
+<nav class="bnav"><a href="#/" data-r=""><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="home"></span></a><a href="#/top" data-r="top"><svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/></svg><span>TOP</span></a><a href="#/builds" data-r="builds"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>BUILDS</span></a><a href="#/weapons" data-r="weapons"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg><span data-t="banned"></span></a><a href="#/me" data-r="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg><span data-t="me"></span></a></nav>
 <footer><div class="wrap"><b id="fName">TIME TRIAL</b> · <span data-t="ft"></span><br><span data-t="fan" style="display:inline-block;margin-top:6px"></span></div></footer>
 <div class="modal" id="modal" hidden><div id="mc"></div></div>
 <script>
@@ -285,12 +341,13 @@ function counts() {
   const n = a => a.reduce((s, g) => s + (g.items || []).length, 0);
   return { top: D.board.players.length, builds: D.builds.length, maps: D.modes.reduce((s, m) => s + m.maps.length, 0), weapons: n(D.weapons), atts: n(D.attachments) + D.ammo.length, equipment: n(D.equipment.banned), perks: n(D.perks), skills: D.skills.length, streaks: D.streaks.length, rules: D.rules.length };
 }
+const COL = { top: '#f5b70a', me: '#14b8a6', builds: '#f97316', maps: '#22c55e', weapons: '#ef4444', atts: '#a855f7', equipment: '#eab308', perks: '#3b82f6', skills: '#06b6d4', streaks: '#ec4899', rules: '#94a3b8', picker: '#84cc16' };
 function tiles() {
   const c = counts();
-  return `<div class="tiles">${SECTIONS.map(([k, en]) => `<a class="tile" href="#/${k}">${ico(k)}<div><b class="sv">${en}</b><span>${t(k)}</span></div>${c[k] != null ? `<em class="cnt">${c[k]}</em>` : ''}<span class="go">${LANG === 'en' ? '›' : '‹'}</span></a>`).join('')}</div>`;
+  return `<div class="tiles">${SECTIONS.map(([k, en]) => `<a class="tile" style="--c:${COL[k]}" href="#/${k}">${ico(k)}<div><b class="sv">${en}</b><span>${t(k)}</span></div>${c[k] != null ? `<em class="cnt">${c[k]}</em>` : ''}<span class="go">${LANG === 'en' ? '›' : '‹'}</span></a>`).join('')}</div>`;
 }
 function head(k, en, sub) {
-  return `<a class="back" href="#/">${LANG === 'en' ? '←' : '→'} ${t('back')}</a><div class="ph"><div><h2 class="sv">${en}</h2><p>${sub || t(k)}</p></div>${ico(k)}</div>`;
+  return `<a class="back" href="#/">${LANG === 'en' ? '←' : '→'} ${t('back')}</a><div class="ph" style="--c:${COL[k] || 'var(--acc)'}"><div><h2 class="sv">${en}</h2><p>${sub || t(k)}</p></div>${ico(k)}</div>`;
 }
 const itemRow = (o, ok, cls = '') => `<div class="it ${cls}"><div class="n"><b>${esc(o.en)}</b>${o.ar ? `<small>${esc(o.ar)}</small>` : ''}${o.note ? `<small> · ${esc(o.note)}</small>` : ''}</div><span class="st ${ok ? 'v' : 'x'}">${ok ? '✓' : '✕'}</span></div>`;
 const group = (g, ok, extra = '') => `<div class="grp"><div class="gh"><b class="sv">${esc(g.en)}</b><span>${esc(g.ar || '')}</span><i></i><em>${(g.items || []).length}</em></div><div class="items">${(g.items || []).map(o => itemRow(o, ok, extra || g.color || '')).join('')}</div></div>`;
@@ -299,6 +356,8 @@ const PAGES = {
   ''() {
     const s = D.settings;
     return `<section class="hero wrap"><img class="logo" src="/assets/logo.webp" alt="TIME TRIAL"><h1 class="sv">${esc(s.name)}</h1><div class="tag">${esc(s.tagline)}</div><p class="ar">${esc(LANG === 'en' ? 'Competitive rules · maps · builds · rankings' : s.taglineAr)}</p>
+      <div class="stats"><div><b>${D.board.players.length}</b><span>${LANG === 'en' ? 'Players' : 'لاعبة'}</span></div><div><b>${D.builds.length}</b><span>${LANG === 'en' ? 'Builds' : 'تركيبة'}</span></div><div><b>${D.modes.reduce((a, m) => a + m.maps.length, 0)}</b><span>${LANG === 'en' ? 'Maps' : 'ماب'}</span></div></div>
+      ${ME ? '' : `<a class="cta" href="#/me">✦ ${LANG === 'en' ? 'Join the board' : 'سجّلي وانضمي للترتيب'}</a>`}
       ${s.notice ? `<div class="notice">📣 ${esc(s.notice)}</div>` : ''}
       <div class="search"><input id="q" type="search" autocomplete="off" placeholder="${t('search')}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><div class="results" id="res" hidden></div></div></section>
       <div class="wrap">${tiles()}</div>`;
@@ -387,7 +446,7 @@ function render(keepScroll) {
   const r = PAGES[route()] ? route() : '';
   document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'en' ? 'ltr' : 'rtl';
   $('#lang').textContent = LANG === 'en' ? 'عربي' : 'EN';
-  document.querySelectorAll('.nav a.l').forEach(a => a.classList.toggle('on', a.dataset.r === r));
+  document.querySelectorAll('.nav a.l, .bnav a').forEach(a => a.classList.toggle('on', a.dataset.r === r));
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
   $('#bName').textContent = $('#fName').textContent = D.settings.name;
   meBtn();
