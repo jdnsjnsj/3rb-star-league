@@ -466,7 +466,7 @@ const T = {
   stNote: ['أي سكورستريك غير هذي ممنوع.', 'Every other scorestreak is banned.'],
   wNote: ['هذي الأسلحة ممنوعة بالكامل في السكرمات.', 'These weapons are fully banned in scrims.'],
   history: ['سجل النقاط', 'Points history'], noHist: ['ما فيه سجل للحين', 'No history yet'], by: ['بواسطة', 'by'],
-  ft: ['قاعدة بيانات السكرمات', 'Scrim database'], fan: ['موقع جماهيري غير رسمي، وما له علاقة بـ Activision.', 'Unofficial fan site, not affiliated with Activision.'], src: ['المصدر', 'Source'], updated: ['آخر تحديث', 'Last update'], me: ['حسابي', 'My account'], login: ['دخول', 'Login'], join: ['تسجيل جديد', 'Register'], uid: ['المعرّف في اللعبة (UID)', 'In-game UID'], gname: ['اسمك في اللعبة', 'Your in-game name'], pin: ['رمز سري (4 أرقام) عشان محد يدخل حسابك', '4-digit PIN to protect your account'], pickAv: ['اختر صورتك', 'Pick your avatar'], save: ['حفظ', 'Save'], logout: ['تسجيل خروج', 'Log out'], saved: ['انحفظ ✓', 'Saved ✓'], rank: ['ترتيبك', 'Your rank'], meNote: ['سجّل بمعرّفك في كود موبايل واختر صورتك، وتطلع في الترتيب.', 'Register with your CODM UID, pick an avatar and appear on the board.']
+  ft: ['قاعدة بيانات السكرمات', 'Scrim database'], fan: ['موقع جماهيري غير رسمي، وما له علاقة بـ Activision.', 'Unofficial fan site, not affiliated with Activision.'], src: ['المصدر', 'Source'], updated: ['آخر تحديث', 'Last update'], me: ['حسابي', 'My account'], login: ['دخول', 'Login'], join: ['تسجيل جديد', 'Register'], uid: ['يوزرك في الديسكورد', 'Your Discord username'], gname: ['اسمك في اللعبة', 'Your in-game name'], pin: ['رمز سري (4 أرقام) عشان محد يدخل حسابك', '4-digit PIN to protect your account'], pickAv: ['اختر صورتك', 'Pick your avatar'], save: ['حفظ', 'Save'], logout: ['تسجيل خروج', 'Log out'], saved: ['انحفظ ✓', 'Saved ✓'], rank: ['ترتيبك', 'Your rank'], meNote: ['سجّل بيوزرك في الديسكورد واختر صورتك، وتطلع في الترتيب.', 'Register with your Discord username, pick an avatar and appear on the board.']
 };
 const t = k => (T[k] || [k, k])[LANG === 'en' ? 1 : 0];
 const L = (o, k = 'ar') => LANG === 'en' ? (o.en || o[k] || '') : (o[k] || o.en || '');
@@ -572,14 +572,14 @@ const PAGES = {
     if (ME) {
       const P = D.board.players, i = P.findIndex(x => x.id === ME.id);
       state.av = state.av || ME.av || 1;
-      return `<div class="wrap page auth">${head('me', 'MY ACCOUNT', t('me'))}<div class="mecard"><div class="av">${avIn({ ...ME, av: state.av })}</div><h3 style="font-size:22px"><bdi>${esc(ME.name)}</bdi></h3><div style="color:var(--mute);direction:ltr">UID ${esc(ME.uid)}</div><div class="pts" style="font-size:28px">${ME.points}<small>${t('pts')}</small></div>${i >= 0 ? `<span class="tier">${t('rank')} #${i + 1}</span>` : ''}</div>
+      return `<div class="wrap page auth">${head('me', 'MY ACCOUNT', t('me'))}<div class="mecard"><div class="av">${avIn({ ...ME, av: state.av })}</div><h3 style="font-size:22px"><bdi>${esc(ME.name)}</bdi></h3><div style="color:var(--mute);direction:ltr">@${esc(ME.uid)}</div><div class="pts" style="font-size:28px">${ME.points}<small>${t('pts')}</small></div>${i >= 0 ? `<span class="tier">${t('rank')} #${i + 1}</span>` : ''}</div>
         <label class="fld"><span>${t('gname')}</span><input id="mName" maxlength="24" value="${esc(ME.name)}"></label>
         ${ME.avatar ? '' : `<div class="fld"><span>${t('pickAv')}</span>${pick(state.av)}</div>`}
         <div class="err" id="mErr"></div><div style="display:flex;gap:10px"><button class="btn" id="mSave">${t('save')}</button><button class="btn ghost" id="mOut">${t('logout')}</button></div></div>`;
     }
     const tab = state.meTab || 'join'; state.av = state.av || 1;
     return `<div class="wrap page auth">${head('me', 'MY ACCOUNT', t('meNote'))}<div class="tabs2"><button data-mt="join" class="${tab === 'join' ? 'on' : ''}">${t('join')}</button><button data-mt="login" class="${tab === 'login' ? 'on' : ''}">${t('login')}</button></div>
-      <label class="fld"><span>${t('uid')}</span><input id="aUid" inputmode="numeric" maxlength="20" dir="ltr" placeholder="6723938517282815"></label>
+      <label class="fld"><span>${t('uid')}</span><input id="aUid" autocapitalize="none" autocomplete="username" spellcheck="false" maxlength="33" dir="ltr" placeholder="username"></label>
       ${tab === 'join' ? `<label class="fld"><span>${t('gname')}</span><input id="aName" maxlength="24"></label>` : ''}
       <label class="fld"><span>${t('pin')}</span><input id="aPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" placeholder="••••"></label>
       ${tab === 'join' ? `<div class="fld"><span>${t('pickAv')}</span>${pick(state.av)}</div>` : ''}
@@ -829,7 +829,7 @@ document.addEventListener('click', e => {
     const pl = D.board.players.find(x => x.id === p.dataset.p); if (!pl) return;
     const i = D.board.players.indexOf(pl);
     const h = (D.recent || []).filter(r => r.id === pl.id);
-    return modal(`<div class="mbox"><button class="x">×</button><div style="text-align:center"><div class="av" style="width:90px;height:90px;font-size:32px">${avIn(pl)}</div><h3 style="font-size:22px"><bdi>${esc(pl.name)}</bdi></h3>${pl.uid ? `<div style="color:var(--mute);direction:ltr">UID ${esc(pl.uid)}</div>` : ''}<div class="pts" style="font-size:30px">${pl.points}<small>${t('pts')}</small></div><span class="tier">#${i + 1}</span></div><h4 style="margin:18px 0 6px;font:800 13px Cinzel;letter-spacing:.14em;color:#d7dae0">${t('history').toUpperCase()}</h4><div class="log">${h.length ? h.map(r => `<div><span class="d ${r.delta > 0 ? 'p' : 'm'}">${r.delta > 0 ? '+' : ''}${r.delta}</span><span>${esc(r.reason || '—')}</span><small>${ago(r.at)}</small></div>`).join('') : `<div style="color:var(--mute)">${t('noHist')}</div>`}</div></div>`);
+    return modal(`<div class="mbox"><button class="x">×</button><div style="text-align:center"><div class="av" style="width:90px;height:90px;font-size:32px">${avIn(pl)}</div><h3 style="font-size:22px"><bdi>${esc(pl.name)}</bdi></h3>${pl.uid ? `<div style="color:var(--mute);direction:ltr">@${esc(pl.uid)}</div>` : ''}<div class="pts" style="font-size:30px">${pl.points}<small>${t('pts')}</small></div><span class="tier">#${i + 1}</span></div><h4 style="margin:18px 0 6px;font:800 13px Cinzel;letter-spacing:.14em;color:#d7dae0">${t('history').toUpperCase()}</h4><div class="log">${h.length ? h.map(r => `<div><span class="d ${r.delta > 0 ? 'p' : 'm'}">${r.delta > 0 ? '+' : ''}${r.delta}</span><span>${esc(r.reason || '—')}</span><small>${ago(r.at)}</small></div>`).join('') : `<div style="color:var(--mute)">${t('noHist')}</div>`}</div></div>`);
   }
   const c = e.target.closest('[data-cls],[data-wc],[data-pm]');
   if (c) { if ('cls' in c.dataset) state.cls = c.dataset.cls; if ('wc' in c.dataset) state.wc = c.dataset.wc; if ('pm' in c.dataset) state.pm = c.dataset.pm; return render(true); }
