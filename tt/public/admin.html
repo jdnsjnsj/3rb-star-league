@@ -138,6 +138,7 @@ const MDEF = { hero: 'hero', top: 'ghost-poster', me: 'ghost-poster', builds: 'h
 const MBGN = { hero: 'الواجهة الرئيسية (Hero)', top: 'الترتيب + جانب الترتيب', me: 'حسابي', builds: 'التركيبات', maps: 'المابات', picker: 'اختيار الماب', weapons: 'الأسلحة', atts: 'القطع', equipment: 'القنابل', perks: 'البيركات', skills: 'المهارات', streaks: 'السكورستريك', rules: 'القوانين' };
 function mediaGroups() {
   const g = [], add = (t, kind, names) => { const seen = new Set(), it = []; names.forEach(n => { const s = aslug(n); if (s && !seen.has(s)) { seen.add(s); it.push({ id: kind + ':' + s, name: n }); } }); if (it.length) g.push({ t, it }); };
+  g.push({ t: 'صور الأعضاء الجاهزة (تطلع في «اختر صورتك»)', it: [1, 2, 3, 4, 5, 6, 7, 8].map(n => ({ id: 'av:' + n, name: 'صورة جاهزة ' + n })) });
   g.push({ t: 'خلفيات الأقسام', it: Object.keys(MDEF).map(k => ({ id: 'bg:' + k, name: MBGN[k], def: '/media/' + MDEF[k] + '.webp' })) });
   add('الأسلحة', 'w', [...D.weapons.flatMap(x => x.items.map(o => o.en)), ...D.attachments.map(a => a.en), ...D.builds.map(b => b.name)]);
   add('القطع', 'a', [...D.attachments.flatMap(a => a.items), ...D.builds.flatMap(b => b.attachments || [])]);
@@ -162,7 +163,7 @@ function mediaB() {
   $('#monly').onchange = e => { window.MONLY = e.target.checked; render(); };
   document.querySelectorAll('.mi').forEach(r => {
     const id = r.dataset.aid, inp = r.querySelector('input[type=file]');
-    inp.onchange = async () => { try { const max = id.startsWith('bg:') ? 1600 : 900; const image = await readImg(inp.files[0], max); const j = await api('asset', { id, image }); (D.assets ||= {})[id] = j.url; toast('انرفعت ✓'); render(); } catch (e) { toast(e.message, 1); } };
+    inp.onchange = async () => { try { const max = id.startsWith('bg:') ? 1600 : id.startsWith('av:') ? 500 : 900; const image = await readImg(inp.files[0], max); const j = await api('asset', { id, image }); (D.assets ||= {})[id] = j.url; toast('انرفعت ✓'); render(); } catch (e) { toast(e.message, 1); } };
     const d = r.querySelector('.mdel'); if (d) d.onclick = async () => { if (!confirm('حذف الصورة؟')) return; try { await api('asset', { id }); delete D.assets[id]; toast('انحذفت'); render(); } catch (e) { toast(e.message, 1); } };
   });
 }
