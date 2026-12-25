@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TIME TRIAL · Admin</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800;900&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Cairo,sans-serif;background:#060607;color:#eceef2;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.9)),url(/assets/marble.jpg) center/cover}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{width:min(1000px,100% - 24px);margin:0 auto;padding:20px 0 60px}
+.sv{background:linear-gradient(180deg,#fff,#d9dde4 38%,#8d929b 62%,#e9ecf1);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font:900 26px Cinzel;letter-spacing:.12em;display:flex;align-items:center;gap:10px}
+h1 img{width:44px}
+.card{background:rgba(16,16,19,.88);border:1px solid rgba(220,225,235,.16);border-radius:16px;padding:16px;margin-top:14px}
+.card h2{font:800 15px Cinzel;letter-spacing:.14em;margin-bottom:10px;color:#d7dae0}
+input,textarea,select{width:100%;background:#0b0b0d;border:1px solid rgba(220,225,235,.22);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,textarea:focus{border-color:#fff}
+textarea{min-height:320px;font:14px/1.7 ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;white-space:pre}
+label{display:block;font-weight:700;color:#9a9ea8;font-size:13px;margin:10px 0 4px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer;background:linear-gradient(180deg,#fff,#c9cdd4);color:#000}
+.btn.g{background:transparent;color:#fff;border:1px solid rgba(220,225,235,.3)}
+.btn.r{background:#3a0f15;color:#ff8a95;border:1px solid #6b1d27}
+.btn.s{padding:6px 10px;font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.tab{padding:9px 14px;border-radius:10px;border:1px solid rgba(220,225,235,.2);cursor:pointer;font-weight:800;background:none}
+.tab.on{background:#fff;color:#000}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1;min-width:120px}
+.pl{display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid rgba(220,225,235,.1);flex-wrap:wrap}
+.pl .n{flex:1;min-width:140px;font-weight:800}
+.pl .p{font:900 18px Cinzel;min-width:60px;text-align:center}
+.pl input{width:80px;flex:none}
+.pl .rs{width:160px}
+.av{width:38px;height:38px;border-radius:50%;background:#222;overflow:hidden;display:grid;place-items:center;font-weight:900;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.msg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-weight:800;padding:10px 18px;border-radius:12px;z-index:9;box-shadow:0 10px 30px #000}
+.msg.e{background:#ff4d5e;color:#fff}
+.help{color:#9a9ea8;font-size:13px;line-height:1.8;margin-bottom:10px;background:rgba(255,255,255,.04);border-radius:10px;padding:10px 12px}
+.help code{direction:ltr;display:inline-block;background:#000;padding:0 6px;border-radius:5px;color:#fff}
+.bd{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid rgba(220,225,235,.1)}
+.bd img{width:90px;height:52px;object-fit:cover;border-radius:8px;background:#000}
+.bd .n{flex:1;font-weight:800}
+.login{max-width:380px;margin:12vh auto 0;text-align:center}
+.login img{width:120px}
+small.m{color:#9a9ea8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="loginV" class="login card">
+    <img src="/assets/logo.webp" alt=""><h1 style="justify-content:center" class="sv">ADMIN</h1>
+    <label>كلمة المرور</label><input id="pw" type="password" autocomplete="current-password">
+    <button class="btn" id="loginB" style="margin-top:14px;width:100%;justify-content:center">دخول</button>
+  </div>
+  <div id="appV" hidden>
+    <div class="row" style="justify-content:space-between"><h1 class="sv" style="flex:none"><img src="/assets/logo.webp" alt="">ADMIN</h1><div class="row" style="flex:none"><a class="btn g s" href="/" target="_blank">فتح الموقع</a><button class="btn g s" id="out">خروج</button></div></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="view"></div>
+  </div>
+</div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let TOK = ''; try { TOK = sessionStorage.getItem('tt_tok') || ''; } catch {}
+let D = null, TAB = 'board';
+function toast(m, err) { const e = document.createElement('div'); e.className = 'msg' + (err ? ' e' : ''); e.textContent = m; document.body.append(e); setTimeout(() => e.remove(), 2600); }
+async function api(act, body = {}) {
+  const r = await fetch('/api/admin/' + act, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOK }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && act !== 'login') { TOK = ''; try { sessionStorage.removeItem('tt_tok'); } catch {} show(); }
+  if (!r.ok) throw new Error(j.error || 'خطأ');
+  return j;
+}
+async function show() {
+  $('#loginV').hidden = !!TOK; $('#appV').hidden = !TOK;
+  if (!TOK) return;
+  try { D = await api('full'); render(); } catch (e) { toast(e.message, 1); }
+}
+$('#loginB').onclick = async () => {
+  try { const j = await api('login', { password: $('#pw').value }); TOK = j.token; try { sessionStorage.setItem('tt_tok', TOK); } catch {} $('#pw').value = ''; show(); }
+  catch (e) { toast(e.message, 1); }
+};
+$('#pw').onkeydown = e => { if (e.key === 'Enter') $('#loginB').click(); };
+$('#out').onclick = async () => { try { await api('logout'); } catch {} TOK = ''; try { sessionStorage.removeItem('tt_tok'); } catch {} show(); };
+
+/* image → resized dataURL (webp) */
+function readImg(file, max = 1600) {
+  return new Promise((ok, bad) => {
+    if (!file) return ok('');
+    const fr = new FileReader();
+    fr.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); let u = c.toDataURL('image/webp', .86); if (!u.startsWith('data:image/webp')) u = c.toDataURL('image/jpeg', .88); ok(u); }; im.onerror = bad; im.src = fr.result; };
+    fr.onerror = bad; fr.readAsDataURL(file);
+  });
+}
+
+/* ---------- text formats for content sections ---------- */
+const splitL = s => s.split('\n').map(x => x.trim()).filter(Boolean);
+const parts = l => l.split('|').map(x => x.trim());
+const item = o => [o.en, o.ar, o.note].filter((x, i) => x || i === 0).join(' | ');
+const toItem = l => { const [en, ar, note] = parts(l); const o = { en }; if (ar) o.ar = ar; if (note) o.note = note; return o; };
+function groupsTo(gs, withColor) { return gs.map(g => '# ' + [g.en, g.ar || '', withColor ? (g.color || '') : ''].filter((x, i) => x || i < 2).join(' | ') + '\n' + (g.items || []).map(item).join('\n')).join('\n\n'); }
+function groupsFrom(s) { const out = []; for (const l of splitL(s)) { if (l.startsWith('#')) { const [en, ar, color] = parts(l.slice(1)); out.push({ en, ar: ar || '', ...(color ? { color } : {}), items: [] }); } else { if (!out.length) out.push({ en: 'GROUP', ar: '', items: [] }); out[out.length - 1].items.push(toItem(l)); } } return out; }
+const listTo = a => a.map(item).join('\n'), listFrom = s => splitL(s).map(toItem);
+const FORMATS = {
+  weapons: { t: 'الأسلحة المحظورة', help: 'كل فئة تبدأ بسطر <code># SNIPER | القناصات</code> وتحتها سلاح بكل سطر.', to: () => groupsTo(D.weapons), from: s => groupsFrom(s) },
+  attachments: { t: 'القطع المحظورة', help: 'كل سلاح بسطر <code># M4</code> وتحته القطع الممنوعة، قطعة بكل سطر.', to: () => D.attachments.map(a => '# ' + a.en + '\n' + a.items.join('\n')).join('\n\n'), from: s => { const o = []; for (const l of splitL(s)) { if (l.startsWith('#')) o.push({ en: l.slice(1).trim(), items: [] }); else if (o.length) o[o.length - 1].items.push(l); } return o; } },
+  ammo: { t: 'الذخائر وبيركات الأسلحة', help: 'كل سطر: <code>الاسم | العربي | ملاحظة</code>', to: () => listTo(D.ammo), from: listFrom },
+  'equipment.banned': { t: 'القنابل الممنوعة', help: 'فئات بـ <code># LETHAL | القنابل القاتلة</code> وتحتها <code>C4 | سي فور</code>', to: () => groupsTo(D.equipment.banned), from: groupsFrom },
+  'equipment.allowed': { t: 'القنابل المسموحة', help: 'نفس طريقة الممنوعة.', to: () => groupsTo(D.equipment.allowed), from: groupsFrom },
+  perks: { t: 'البيركات الممنوعة', help: 'فئة بـ <code># RED | الحمراء | red</code> (الألوان: red, green, blue, silver) وتحتها <code>Martyrdom | التضحية</code>', to: () => groupsTo(D.perks, true), from: groupsFrom },
+  skills: { t: 'مهارات العميل المسموحة', help: 'كل سطر: <code>Claw | المخلب</code>', to: () => listTo(D.skills), from: listFrom },
+  streaks: { t: 'السكورستريك المسموح', help: 'كل سطر: <code>EMP Systems | النبضة</code>', to: () => listTo(D.streaks), from: listFrom },
+  modes: { t: 'المودات والمابات', help: 'كل مود بسطر <code># hp | Hardpoint | نقطة متنقلة | SCORE=250, TIME=600s</code> وتحته ماب بكل سطر. الرمز الأول (hp) يُستخدم في ترتيب السلسلة.', to: () => D.modes.map(m => '# ' + [m.id, m.en, m.ar, m.settings.map(([a, b]) => a + '=' + b).join(', ')].join(' | ') + '\n' + m.maps.join('\n')).join('\n\n'), from: s => { const o = []; for (const l of splitL(s)) { if (l.startsWith('#')) { const [id, en, ar, st] = parts(l.slice(1)); o.push({ id, en, ar: ar || '', settings: (st || '').split(',').map(x => x.split('=').map(y => y.trim())).filter(x => x[0] && x[1]), maps: [] }); } else if (o.length) o[o.length - 1].maps.push(l); } return o; } },
+  order: { t: 'ترتيب السلسلة', help: 'رموز المودات بالترتيب مفصولة بفاصلة، مثل: <code>hp, snd, ctrl, hp, snd</code>', to: () => D.order.join(', '), from: s => s.split(',').map(x => x.trim()).filter(Boolean), small: 1 },
+  rules: { t: 'القوانين العامة', help: 'كل قانون يبدأ بسطر <code># العنوان</code> وتحته الشرح.', dir: 'rtl', to: () => D.rules.map(r => '# ' + r.t + '\n' + r.d).join('\n\n'), from: s => { const o = []; for (const l of s.split('\n')) { const x = l.trim(); if (!x) continue; if (x.startsWith('#')) o.push({ t: x.slice(1).trim(), d: '' }); else if (o.length) o[o.length - 1].d = (o[o.length - 1].d ? o[o.length - 1].d + ' ' : '') + x; } return o; } }
+};
+function setPath(key, val) { if (key.includes('.')) { const [a, b] = key.split('.'); return { key: a, value: { ...D[a], [b]: val } }; } return { key, value: val }; }
+
+/* ---------- views ---------- */
+const TABS = [['board', 'الترتيب'], ['builds', 'التركيبات'], ['content', 'القوانين والقوائم'], ['settings', 'الإعدادات']];
+function render() {
+  $('#tabs').innerHTML = TABS.map(([k, n]) => `<button class="tab ${TAB === k ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('');
+  $('#view').innerHTML = V[TAB]();
+  (B[TAB] || (() => {}))();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { TAB = b.dataset.tab; render(); } });
+const V = {
+  board() {
+    const P = [...D.board.players].sort((a, b) => b.points - a.points);
+    return `<div class="card"><h2>إضافة لاعبة</h2><div class="row"><input id="nName" placeholder="الاسم"><input id="nUid" placeholder="UID (اختياري)"><input id="nPts" type="number" placeholder="النقاط" value="0"></div><label>صورة (اختياري)</label><input id="nImg" type="file" accept="image/*"><button class="btn" id="addP" style="margin-top:10px">إضافة</button></div>
+      <div class="card"><h2>اللاعبات (${P.length})</h2><small class="m">اكتب رقم (مثل 5 أو -3) وسبب، واضغط ✓ عشان تضيف أو تنقص نقاط.</small>
+      ${P.map((p, i) => `<div class="pl" data-id="${p.id}"><span style="font:900 14px Cinzel;width:24px">${i + 1}</span><div class="av">${p.avatar ? `<img src="${esc(p.avatar)}">` : esc(p.name.charAt(0))}</div><span class="n">${esc(p.name)}${p.uid ? ` <small class="m">${esc(p.uid)}</small>` : ''}</span><span class="p">${p.points}</span><input type="number" class="d" placeholder="±"><input class="rs" placeholder="السبب (اختياري)"><button class="btn s pts">✓</button><button class="btn g s ed">تعديل</button><button class="btn r s del">حذف</button></div>`).join('') || '<p class="m">لا يوجد</p>'}</div>
+      <div class="card"><h2>عنوان القسم والمشرفات</h2><div class="row"><div><label>العنوان (إنقليزي)</label><input id="bT" value="${esc(D.board.title)}"></div><div><label>العنوان (عربي)</label><input id="bTa" value="${esc(D.board.titleAr)}"></div></div><label>أسماء المشرفات</label><input id="bM" value="${esc(D.board.moderators)}"><button class="btn" id="saveMeta" style="margin-top:10px">حفظ</button></div>
+      <div class="card"><h2>تصفير الموسم</h2><small class="m">يرجّع نقاط كل اللاعبات صفر (مع نسخة احتياطية تلقائية).</small><br><button class="btn r" id="reset" style="margin-top:10px">تصفير كل النقاط</button></div>`;
+  },
+  builds() {
+    return `<div class="card"><h2 id="bfT">إضافة تركيبة</h2><input type="hidden" id="bId"><div class="row"><div><label>اسم السلاح</label><input id="bName" placeholder="مثل: Switchblade X9"></div><div><label>الفئة</label><select id="bCls"><option value="">—</option>${['AR', 'SMG', 'SNIPER', 'LMG', 'MARKSMAN', 'SHOTGUN', 'PISTOL'].map(x => `<option>${x}</option>`).join('')}</select></div></div>
+      <div class="row"><div><label>المود (اختياري)</label><input id="bMode" placeholder="مثل: Hardpoint / S&D"></div><div><label>بواسطة (اختياري)</label><input id="bBy"></div></div>
+      <label>القطع (كل قطعة بسطر، حد أقصى 8)</label><textarea id="bAtt" style="min-height:130px"></textarea>
+      <label>ملاحظة (اختياري)</label><input id="bNote">
+      <label>صورة التركيبة</label><input id="bImg" type="file" accept="image/*">
+      <div class="row" style="margin-top:12px;flex:none"><button class="btn" id="saveB" style="flex:none">حفظ</button><button class="btn g" id="clrB" style="flex:none">جديد</button></div></div>
+      <div class="card"><h2>التركيبات (${D.builds.length})</h2>${D.builds.map(b => `<div class="bd" data-id="${b.id}">${b.image ? `<img src="${esc(b.image)}">` : '<span style="width:90px"></span>'}<span class="n">${esc(b.name)} <small class="m">${esc(b.cls || '')}</small></span><button class="btn g s edb">تعديل</button><button class="btn r s delb">حذف</button></div>`).join('') || '<p class="m">لا يوجد</p>'}</div>`;
+  },
+  content() {
+    const k = window.CK || 'weapons', f = FORMATS[k];
+    return `<div class="card"><label>اختر القسم</label><select id="ck">${Object.entries(FORMATS).map(([x, v]) => `<option value="${x}" ${x === k ? 'selected' : ''}>${v.t}</option>`).join('')}</select></div>
+      <div class="card"><h2>${f.t}</h2><div class="help">${f.help}<br>الفاصل بين الإنقليزي والعربي هو <code>|</code>. السطور الفاضية ما تأثر.</div><textarea id="ct" style="${f.small ? 'min-height:60px' : ''}${f.dir ? ';direction:rtl;text-align:right' : ''}">${esc(f.to())}</textarea><div class="row" style="margin-top:10px;flex:none"><button class="btn" id="cs" style="flex:none">حفظ القسم</button><button class="btn g" id="cr" style="flex:none">تراجع</button></div></div>`;
+  },
+  settings() {
+    const s = D.settings;
+    return `<div class="card"><h2>الإعدادات العامة</h2><div class="row"><div><label>اسم الموقع</label><input id="sN" value="${esc(s.name)}"></div><div><label>الشعار الفرعي (إنقليزي)</label><input id="sT" value="${esc(s.tagline)}"></div></div><label>الشعار الفرعي (عربي)</label><input id="sTa" value="${esc(s.taglineAr)}"><label>إعلان يظهر فوق بالرئيسية (اتركه فاضي إذا ما تبي)</label><input id="sNo" value="${esc(s.notice)}"><label>مصدر القوانين</label><input id="sSrc" value="${esc(s.rulesSource)}"><button class="btn" id="saveS" style="margin-top:12px">حفظ</button></div>`;
+  }
+};
+const B = {
+  board() {
+    $('#addP').onclick = async () => { try { const image = await readImg($('#nImg').files[0], 400); await api('player-add', { name: $('#nName').value, uid: $('#nUid').value, points: $('#nPts').value, image }); toast('انضافت ✓'); show(); } catch (e) { toast(e.message, 1); } };
+    document.querySelectorAll('.pl').forEach(r => {
+      const id = r.dataset.id;
+      r.querySelector('.pts').onclick = async () => { try { await api('points', { id, delta: r.querySelector('.d').value, reason: r.querySelector('.rs').value }); toast('تم ✓'); show(); } catch (e) { toast(e.message, 1); } };
+      r.querySelector('.del').onclick = async () => { if (!confirm('حذف اللاعبة؟')) return; try { await api('player-del', { id }); show(); } catch (e) { toast(e.message, 1); } };
+      r.querySelector('.ed').onclick = async () => {
+        const p = D.board.players.find(x => x.id === id);
+        const name = prompt('الاسم', p.name); if (name == null) return;
+        const uid = prompt('UID', p.uid || ''); if (uid == null) return;
+        const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+        const go = async img => { try { await api('player-edit', { id, name, uid, image: img || '' }); toast('تم ✓'); show(); } catch (e) { toast(e.message, 1); } };
+        if (confirm('تبي تغيّر الصورة؟')) { inp.onchange = async () => go(await readImg(inp.files[0], 400)); inp.click(); } else go('');
+      };
+    });
+    $('#saveMeta').onclick = async () => { try { await api('board-meta', { title: $('#bT').value, titleAr: $('#bTa').value, moderators: $('#bM').value }); toast('انحفظ ✓'); show(); } catch (e) { toast(e.message, 1); } };
+    $('#reset').onclick = async () => { if (!confirm('متأكد؟ كل النقاط بترجع صفر')) return; if (prompt('اكتب: تصفير') !== 'تصفير') return; try { await api('season-reset'); toast('تم التصفير'); show(); } catch (e) { toast(e.message, 1); } };
+  },
+  builds() {
+    const fill = b => { $('#bId').value = b?.id || ''; $('#bName').value = b?.name || ''; $('#bCls').value = b?.cls || ''; $('#bMode').value = b?.mode || ''; $('#bBy').value = b?.by || ''; $('#bAtt').value = (b?.attachments || []).join('\n'); $('#bNote').value = b?.note || ''; $('#bImg').value = ''; $('#bfT').textContent = b ? 'تعديل: ' + b.name : 'إضافة تركيبة'; };
+    $('#clrB').onclick = () => fill(null);
+    $('#saveB').onclick = async () => { try { const image = await readImg($('#bImg').files[0]); await api('build-save', { id: $('#bId').value, name: $('#bName').value, cls: $('#bCls').value, mode: $('#bMode').value, by: $('#bBy').value, note: $('#bNote').value, attachments: $('#bAtt').value.split('\n').map(x => x.trim()).filter(Boolean), image }); toast('انحفظت ✓'); show(); } catch (e) { toast(e.message, 1); } };
+    document.querySelectorAll('.bd').forEach(r => {
+      const b = D.builds.find(x => x.id === r.dataset.id);
+      r.querySelector('.edb').onclick = () => { fill(b); scrollTo({ top: 0, behavior: 'smooth' }); };
+      r.querySelector('.delb').onclick = async () => { if (!confirm('حذف التركيبة؟')) return; try { await api('build-del', { id: b.id }); show(); } catch (e) { toast(e.message, 1); } };
+    });
+  },
+  content() {
+    $('#ck').onchange = e => { window.CK = e.target.value; render(); };
+    $('#cr').onclick = () => render();
+    $('#cs').onclick = async () => {
+      const k = window.CK || 'weapons', f = FORMATS[k];
+      try { const v = f.from($('#ct').value); const { key, value } = setPath(k, v); await api('section', { key, value }); toast('انحفظ ✓'); show(); } catch (e) { toast(e.message, 1); }
+    };
+  },
+  settings() {
+    $('#saveS').onclick = async () => { try { await api('section', { key: 'settings', value: { ...D.settings, name: $('#sN').value, tagline: $('#sT').value, taglineAr: $('#sTa').value, notice: $('#sNo').value, rulesSource: $('#sSrc').value } }); toast('انحفظ ✓'); show(); } catch (e) { toast(e.message, 1); } };
+  }
+};
+show();
+</script>
+</body>
+</html>
