@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TIME TRIAL — Scrim Database</title>
+<meta name="description" content="TIME TRIAL · قاعدة بيانات السكرمات لكود موبايل: القوانين، المابات، الممنوعات، التركيبات وترتيب اللاعبات">
+<meta name="theme-color" content="#050505">
+<meta property="og:title" content="TIME TRIAL — Scrim Database">
+<meta property="og:description" content="قوانين السكرمات، المابات، الممنوعات، التركيبات وترتيب اللاعبات">
+<meta property="og:image" content="/assets/logo.webp">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050505;--card:rgba(14,14,16,.78);--card2:rgba(24,24,28,.86);--line:rgba(220,225,235,.14);--line2:rgba(220,225,235,.32);--txt:#eceef2;--mute:#9a9ea8;--dim:#6b6f78;--silver:linear-gradient(180deg,#ffffff 0%,#d9dde4 38%,#8d929b 62%,#e9ecf1 100%);--ban:#ff4d5e;--ok:#5be38f;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Cairo,system-ui,sans-serif;color:var(--txt);background:#000;min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:url(/assets/marble.jpg) center/cover no-repeat}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse 70% 45% at 50% 0,rgba(255,255,255,.07),transparent 70%),linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,.7))}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+[hidden]{display:none!important}
+.wrap{width:min(1120px,100% - 28px);margin-inline:auto}
+.en{font-family:Cinzel,serif;letter-spacing:.06em}
+.sv{background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* nav */
+.nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(0,0,0,.55);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:12px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font:900 19px Cinzel,serif;letter-spacing:.12em}
+.brand img{width:40px;height:40px;filter:drop-shadow(0 0 10px rgba(255,255,255,.18))}
+.nav .sp{flex:1}
+.nav a.l{font:800 12px Cinzel,serif;letter-spacing:.14em;color:var(--mute);padding:8px 10px;border-radius:10px}
+.nav a.l.on,.nav a.l:hover{color:#fff;background:rgba(255,255,255,.06)}
+.lang{font:800 12px Cinzel,serif;border:1px solid var(--line2);border-radius:10px;padding:7px 11px;letter-spacing:.1em}
+.lang:hover{background:rgba(255,255,255,.08)}
+/* hero */
+.hero{position:relative;text-align:center;padding:46px 0 26px}
+.hero .logo{width:min(250px,58vw);aspect-ratio:1;margin:0 auto;display:block;filter:drop-shadow(0 0 30px rgba(255,255,255,.14)) drop-shadow(0 10px 30px #000);animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(-1.5deg)}}
+.hero h1{font:900 clamp(40px,8vw,78px)/1 Cinzel,serif;letter-spacing:.14em;margin-top:8px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.9))}
+.hero .tag{display:inline-flex;align-items:center;gap:12px;margin-top:12px;font:800 13px Cinzel,serif;letter-spacing:.42em;color:#c9ccd3}
+.hero .tag::before,.hero .tag::after{content:"";width:46px;height:1px;background:linear-gradient(90deg,transparent,#c9ccd3)}
+.hero .tag::after{transform:scaleX(-1)}
+.hero p.ar{color:var(--mute);margin-top:6px;font-weight:600}
+.notice{margin:18px auto 0;max-width:720px;border:1px solid var(--line2);background:var(--card);border-radius:14px;padding:12px 16px;font-weight:700;display:flex;gap:10px;align-items:center;justify-content:center}
+/* search */
+.search{position:relative;max-width:560px;margin:22px auto 0}
+.search input{width:100%;font:600 15px Cairo;color:#fff;background:rgba(10,10,12,.82);border:1px solid var(--line2);border-radius:14px;padding:14px 46px 14px 16px;outline:none}
+.search input:focus{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.07)}
+.search svg{position:absolute;right:15px;top:50%;transform:translateY(-50%);width:20px;opacity:.6}
+html[dir=ltr] .search input{padding:14px 16px 14px 46px} html[dir=ltr] .search svg{right:auto;left:15px}
+.results{margin-top:10px;background:var(--card2);border:1px solid var(--line);border-radius:14px;overflow:hidden;max-height:360px;overflow-y:auto}
+.results a{display:flex;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.results a:hover{background:rgba(255,255,255,.05)}
+.results small{color:var(--mute)}
+/* section tiles */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:26px 0 60px}
+.tile{position:relative;display:flex;align-items:center;gap:16px;min-height:96px;padding:18px 20px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);overflow:hidden;transition:.25s}
+.tile::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.08) 50%,transparent 70%);transform:translateX(-120%);transition:.6s}
+.tile:hover{border-color:var(--line2);transform:translateY(-2px);box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.tile:hover::before{transform:translateX(120%)}
+.tile.big{grid-column:span 1;min-height:130px}
+.ico{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;border:1px solid var(--line2);background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.16),rgba(255,255,255,.02))}
+.ico svg{width:26px;height:26px;stroke:#e8eaee;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tile b{display:block;font:800 17px Cinzel,serif;letter-spacing:.12em}
+.tile span{color:var(--mute);font-weight:600;font-size:14px}
+.tile .go{margin-inline-start:auto;opacity:.45;font-size:22px}
+.tile .cnt{position:absolute;top:12px;inset-inline-end:14px;font:800 11px Cinzel;color:var(--dim);letter-spacing:.1em}
+/* page */
+.page{padding:28px 0 70px}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-weight:700;margin-bottom:14px}
+.back:hover{color:#fff}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.ph h2{font:900 clamp(28px,5vw,44px)/1 Cinzel,serif;letter-spacing:.1em}
+.ph p{color:var(--mute);font-weight:700;margin-top:6px}
+.ph .ar-h{font:700 26px 'Aref Ruqaa',serif;color:#d7dae0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{font:800 12px Cinzel,serif;letter-spacing:.12em;border:1px solid var(--line);border-radius:99px;padding:8px 14px;color:var(--mute);background:rgba(0,0,0,.4)}
+.chip.on{color:#000;background:var(--silver);border-color:transparent}
+.grp{margin-bottom:22px}
+.gh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.gh b{font:800 15px Cinzel,serif;letter-spacing:.14em}
+.gh span{color:var(--mute);font-weight:700}
+.gh i{flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+html[dir=rtl] .gh i{background:linear-gradient(270deg,var(--line2),transparent)}
+.gh em{font:800 11px Cinzel;font-style:normal;color:var(--dim)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.it{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:13px;background:var(--card);border:1px solid var(--line)}
+.it .n{flex:1;min-width:0}
+.it .n b{display:block;font-weight:800;direction:ltr;text-align:start;unicode-bidi:plaintext}
+.it .n small{color:var(--mute);font-weight:600}
+.st{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:900;font-size:15px}
+.st.x{color:var(--ban);background:rgba(255,77,94,.1);border:1px solid rgba(255,77,94,.35)}
+.st.v{color:var(--ok);background:rgba(91,227,143,.1);border:1px solid rgba(91,227,143,.35)}
+.it.red{border-inline-start:3px solid #ff5a5a}.it.green{border-inline-start:3px solid #4fd27e}.it.blue{border-inline-start:3px solid #4ea6ff}.it.silver{border-inline-start:3px solid #cfd3da}
+.badge{display:inline-flex;align-items:center;gap:6px;font:800 11px Cinzel;letter-spacing:.14em;padding:5px 10px;border-radius:99px}
+.badge.x{color:var(--ban);border:1px solid rgba(255,77,94,.4)}.badge.v{color:var(--ok);border:1px solid rgba(91,227,143,.4)}
+.att{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.att b{font-weight:800;direction:ltr;display:block;text-align:start}
+.att ul{list-style:none;margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.att li{display:flex;gap:8px;align-items:flex-start;color:#d6d9df;font-size:14px;direction:ltr;text-align:start}
+.att li::before{content:"✕";color:var(--ban);font-weight:900;font-size:12px;margin-top:2px}
+.atts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.hint{color:var(--mute);font-weight:600;margin:-6px 0 14px;font-size:14px}
+/* modes */
+.order{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.order div{flex:1;min-width:120px;text-align:center;padding:12px 8px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.order small{display:block;font:800 11px Cinzel;color:var(--dim);letter-spacing:.14em}
+.order b{font-weight:800}
+.mode{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.mode-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px}
+.mode-h b{font:900 20px Cinzel,serif;letter-spacing:.1em}
+.mode-h span{color:var(--mute);font-weight:700}
+.mode-h .set{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.set div{border:1px solid var(--line2);border-radius:10px;padding:5px 11px;text-align:center}
+.set small{display:block;font:800 9px Cinzel;color:var(--dim);letter-spacing:.14em}
+.set strong{font:800 15px Cinzel}
+.maps{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.map{position:relative;padding:22px 12px;border-radius:13px;text-align:center;font:800 16px Cinzel,serif;letter-spacing:.06em;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.01));border:1px solid var(--line);overflow:hidden}
+.map::after{content:attr(data-n);position:absolute;bottom:-14px;inset-inline-end:6px;font:900 54px Cinzel;color:rgba(255,255,255,.05)}
+/* board */
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:12px;margin:6px 0 22px}
+.pod{position:relative;text-align:center;border-radius:18px;padding:22px 10px 16px;background:var(--card);border:1px solid var(--line);cursor:pointer}
+.pod.p1{padding-top:30px;border-color:rgba(255,255,255,.45);box-shadow:0 0 40px rgba(255,255,255,.08)}
+.pod .rk{position:absolute;top:-15px;left:50%;transform:translateX(-50%);width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:900 15px Cinzel;color:#000;background:var(--silver);box-shadow:0 4px 14px #000}
+.av{width:64px;height:64px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font:900 24px Cinzel;background:radial-gradient(circle at 30% 25%,#3a3c42,#111);border:2px solid var(--line2);overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.p1 .av{width:84px;height:84px;border-color:#fff}
+.pod .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pts{font:900 22px Cinzel;margin-top:2px}
+.pts small{font-size:11px;color:var(--mute);letter-spacing:.12em;margin-inline-start:4px}
+.tier{display:inline-block;margin-top:6px;font:800 10px Cinzel;letter-spacing:.16em;padding:3px 9px;border-radius:99px;border:1px solid var(--line2);color:#d7dae0}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:13px;background:var(--card);border:1px solid var(--line);cursor:pointer}
+.row:hover{border-color:var(--line2)}
+.row .r{width:30px;font:900 16px Cinzel;color:var(--mute);text-align:center}
+.row .av{width:40px;height:40px;margin:0;font-size:15px}
+.row .nm{flex:1;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .pts{font-size:18px;margin:0}
+.mods{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px;padding:10px 14px;border-radius:12px;border:1px dashed var(--line2);color:var(--mute);font-weight:700}
+.mods b{color:#fff}
+.two{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.panel h3{font:800 14px Cinzel;letter-spacing:.16em;margin-bottom:12px;color:#d7dae0}
+.log{display:flex;flex-direction:column;gap:2px}
+.log div{display:flex;gap:8px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.log .d{font:900 14px Cinzel;min-width:44px;text-align:center}
+.log .d.p{color:var(--ok)}.log .d.m{color:var(--ban)}
+.log small{color:var(--dim);margin-inline-start:auto;white-space:nowrap}
+.empty{padding:34px 16px;text-align:center;color:var(--mute);font-weight:700;border:1px dashed var(--line2);border-radius:16px}
+/* builds */
+.builds{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.bd{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.bd .img{aspect-ratio:16/9;background:#0b0b0d;display:grid;place-items:center;cursor:zoom-in;overflow:hidden}
+.bd .img img{width:100%;height:100%;object-fit:contain}
+.bd .bi{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.bd .bh{display:flex;align-items:center;gap:8px}
+.bd .bh b{font:800 18px Cinzel;letter-spacing:.06em;flex:1;direction:ltr;text-align:start}
+.bd .cls{font:800 10px Cinzel;letter-spacing:.14em;border:1px solid var(--line2);border-radius:99px;padding:3px 9px;color:#cfd3da}
+.bd ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.bd li{font-size:12px;font-weight:700;padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.06);direction:ltr}
+.bd .meta{color:var(--mute);font-size:13px;font-weight:600;margin-top:auto}
+/* picker */
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.slot{min-height:150px;display:grid;place-items:center;text-align:center;border-radius:18px;border:1px solid var(--line2);background:radial-gradient(circle at 50% 0,rgba(255,255,255,.1),rgba(0,0,0,.5));padding:18px}
+.slot .mm{font:900 clamp(26px,5vw,40px) Cinzel;letter-spacing:.08em}
+.slot small{color:var(--mute);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 13px Cinzel,serif;letter-spacing:.14em;padding:12px 20px;border-radius:12px;color:#000;background:var(--silver);box-shadow:0 6px 24px rgba(0,0,0,.6)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid var(--line2)}
+.btn:active{transform:translateY(1px)}
+.series{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.series div{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.series .k{font:900 13px Cinzel;color:var(--dim);width:54px}
+.series b{font:800 17px Cinzel;flex:1}
+.series span{color:var(--mute);font-weight:700}
+/* rules */
+.rules{display:flex;flex-direction:column;gap:10px}
+.rule{display:flex;gap:14px;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.rule .no{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font:900 16px Cinzel;color:#000;background:var(--silver)}
+.rule b{display:block;font-weight:800;font-size:17px}
+.rule p{color:#c9ccd3;margin-top:4px;line-height:1.75}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.82);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
+.mbox{width:min(520px,100%);max-height:88vh;overflow:auto;background:#0d0d10;border:1px solid var(--line2);border-radius:20px;padding:20px;position:relative}
+.mbox .x{position:absolute;top:12px;inset-inline-end:12px;width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);font-size:18px}
+.zoom{max-width:96vw;max-height:90vh;border-radius:12px}
+footer{border-top:1px solid var(--line);padding:22px 0 34px;text-align:center;color:var(--dim);font-size:13px;font-weight:600}
+footer b{font-family:Cinzel;letter-spacing:.14em;color:var(--mute)}
+@media(max-width:760px){
+  .tiles{grid-template-columns:1fr;gap:10px}.tile{min-height:80px;padding:14px 16px}.ico{width:44px;height:44px}
+  .two,.pick{grid-template-columns:1fr}
+  .nav a.l{display:none}
+  .podium{gap:6px}.pod{padding:20px 4px 12px}.av{width:50px;height:50px}.p1 .av{width:64px;height:64px}.pts{font-size:17px}.pod .nm{font-size:13px}
+  .mode-h .set{margin-inline-start:0;width:100%}
+  .items{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.it{padding:11px 10px;gap:8px}.it .n b{font-size:14px}.it .n small{font-size:12px}.st{width:26px;height:26px;font-size:13px}
+  .maps{grid-template-columns:repeat(2,1fr)}.map{padding:18px 8px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="#/"><img src="/assets/logo.webp" alt=""><span class="sv" id="bName">TIME TRIAL</span></a>
+  <span class="sp"></span>
+  <a class="l" href="#/" data-r="">HOME</a>
+  <a class="l" href="#/top" data-r="top">LEADERBOARD</a>
+  <a class="l" href="#/builds" data-r="builds">BUILDS</a>
+  <a class="l" href="#/picker" data-r="picker">MAP PICKER</a>
+  <button class="lang" id="lang">EN</button>
+</div></nav>
+<main id="app"></main>
+<footer><div class="wrap"><b id="fName">TIME TRIAL</b> · <span data-t="ft"></span><br><span data-t="fan" style="display:inline-block;margin-top:6px"></span></div></footer>
+<div class="modal" id="modal" hidden><div id="mc"></div></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let D = null, LANG = 'ar';
+try { LANG = localStorage.getItem('tt_lang') || (new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'ar'); } catch {}
+const T = {
+  home: ['الرئيسية', 'Home'], back: ['الرجوع للرئيسية', 'Back to home'], search: ['دوّر على سلاح، قطعة، بيرك، ماب...', 'Search a weapon, attachment, perk, map...'],
+  top: ['ترتيب اللاعبات', 'Player rankings'], builds: ['تركيبات الأسلحة', 'Weapon builds'], maps: ['المودات والمابات', 'Modes & maps'], weapons: ['الأسلحة المحظورة', 'Banned weapons'],
+  atts: ['القطع والذخائر المحظورة', 'Banned attachments & ammo'], equipment: ['القنابل', 'Equipment'], perks: ['البيركات الممنوعة', 'Banned perks'], skills: ['مهارات العميل المسموحة', 'Allowed operator skills'],
+  streaks: ['السكورستريك المسموح', 'Allowed scorestreaks'], rules: ['القوانين العامة', 'General rules'], picker: ['اختيار الماب العشوائي', 'Random map picker'],
+  banned: ['الممنوع', 'Banned'], allowed: ['المسموح', 'Allowed'], all: ['الكل', 'All'], order: ['ترتيب السلسلة', 'Series order'], pts: ['نقطة', 'PTS'],
+  mods: ['المشرفات', 'Moderators'], recent: ['آخر التحديثات', 'Recent updates'], noPlayers: ['ما انضافت لاعبات للحين', 'No players yet'], noBuilds: ['ما انضافت تركيبات للحين', 'No builds yet'],
+  noRes: ['ما لقينا شي', 'No results'], roll: ['اختر ماب', 'Roll map'], rollSeries: ['سلسلة Bo5 كاملة', 'Full Bo5 series'], mode: ['المود', 'Mode'], any: ['أي مود', 'Any mode'],
+  atNote: ['أي سلاح موجود هنا مسموح، بس القطع المذكورة ممنوعة عليه.', 'These weapons are allowed, only the listed attachments are banned.'],
+  eqNote: ['أي قنبلة مو موجودة في قائمة الممنوع تعتبر مسموحة، مثل:', 'Anything not on the banned list is allowed, for example:'],
+  skNote: ['أي مهارة غير هذي ممنوعة. وما يصير اثنين من نفس الفريق ياخذون نفس المهارة.', 'Every other skill is banned. No two teammates may use the same skill.'],
+  stNote: ['أي سكورستريك غير هذي ممنوع.', 'Every other scorestreak is banned.'],
+  wNote: ['هذي الأسلحة ممنوعة بالكامل في السكرمات.', 'These weapons are fully banned in scrims.'],
+  history: ['سجل النقاط', 'Points history'], noHist: ['ما فيه سجل للحين', 'No history yet'], by: ['بواسطة', 'by'],
+  ft: ['قاعدة بيانات السكرمات', 'Scrim database'], fan: ['موقع جماهيري غير رسمي، وما له علاقة بـ Activision.', 'Unofficial fan site, not affiliated with Activision.'], src: ['المصدر', 'Source'], updated: ['آخر تحديث', 'Last update']
+};
+const t = k => (T[k] || [k, k])[LANG === 'en' ? 1 : 0];
+const L = (o, k = 'ar') => LANG === 'en' ? (o.en || o[k] || '') : (o[k] || o.en || '');
+const IC = {
+  top: '<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/><path d="M5 21h14"/>',
+  builds: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  maps: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  weapons: '<path d="M2 10h15l3-2h2v4l-4 1-1 2h-4l-1 4H8l1-4H5l-3-2z"/><circle cx="16" cy="10.5" r=".6"/>',
+  atts: '<circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5"/>',
+  equipment: '<circle cx="11" cy="14" r="7"/><path d="M14 7l2-3h3l1 2-2 2M11 7V5"/>',
+  perks: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+  skills: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  streaks: '<path d="M12 3v4M3 12h4M17 12h4M12 17v4"/><circle cx="12" cy="12" r="3"/><path d="M5 5l3 3M19 5l-3 3M5 19l3-3M19 19l-3-3"/>',
+  rules: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7M9 8h3"/>',
+  picker: '<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.3"/><circle cx="16" cy="16" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="16" cy="8" r="1.3"/><circle cx="8" cy="16" r="1.3"/>'
+};
+const ico = k => `<div class="ico"><svg viewBox="0 0 24 24">${IC[k]}</svg></div>`;
+const SECTIONS = [
+  ['top', 'TOP'], ['builds', 'WEAPON BUILDS'], ['maps', 'MODES & MAPS'], ['weapons', 'WEAPONS'], ['atts', 'ATTACHMENTS'], ['equipment', 'EQUIPMENT'],
+  ['perks', 'PERKS'], ['skills', 'OPERATOR SKILLS'], ['streaks', 'SCORESTREAKS'], ['rules', 'RULES'], ['picker', 'MAP PICKER']
+];
+function counts() {
+  const n = a => a.reduce((s, g) => s + (g.items || []).length, 0);
+  return { top: D.board.players.length, builds: D.builds.length, maps: D.modes.reduce((s, m) => s + m.maps.length, 0), weapons: n(D.weapons), atts: n(D.attachments) + D.ammo.length, equipment: n(D.equipment.banned), perks: n(D.perks), skills: D.skills.length, streaks: D.streaks.length, rules: D.rules.length };
+}
+function tiles() {
+  const c = counts();
+  return `<div class="tiles">${SECTIONS.map(([k, en]) => `<a class="tile" href="#/${k}">${ico(k)}<div><b class="sv">${en}</b><span>${t(k)}</span></div>${c[k] != null ? `<em class="cnt">${c[k]}</em>` : ''}<span class="go">${LANG === 'en' ? '›' : '‹'}</span></a>`).join('')}</div>`;
+}
+function head(k, en, sub) {
+  return `<a class="back" href="#/">${LANG === 'en' ? '←' : '→'} ${t('back')}</a><div class="ph"><div><h2 class="sv">${en}</h2><p>${sub || t(k)}</p></div>${ico(k)}</div>`;
+}
+const itemRow = (o, ok, cls = '') => `<div class="it ${cls}"><div class="n"><b>${esc(o.en)}</b>${o.ar ? `<small>${esc(o.ar)}</small>` : ''}${o.note ? `<small> · ${esc(o.note)}</small>` : ''}</div><span class="st ${ok ? 'v' : 'x'}">${ok ? '✓' : '✕'}</span></div>`;
+const group = (g, ok, extra = '') => `<div class="grp"><div class="gh"><b class="sv">${esc(g.en)}</b><span>${esc(g.ar || '')}</span><i></i><em>${(g.items || []).length}</em></div><div class="items">${(g.items || []).map(o => itemRow(o, ok, extra || g.color || '')).join('')}</div></div>`;
+
+const PAGES = {
+  ''() {
+    const s = D.settings;
+    return `<section class="hero wrap"><img class="logo" src="/assets/logo.webp" alt="TIME TRIAL"><h1 class="sv">${esc(s.name)}</h1><div class="tag">${esc(s.tagline)}</div><p class="ar">${esc(LANG === 'en' ? 'Competitive rules · maps · builds · rankings' : s.taglineAr)}</p>
+      ${s.notice ? `<div class="notice">📣 ${esc(s.notice)}</div>` : ''}
+      <div class="search"><input id="q" type="search" autocomplete="off" placeholder="${t('search')}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><div class="results" id="res" hidden></div></div></section>
+      <div class="wrap">${tiles()}</div>`;
+  },
+  top() {
+    const P = D.board.players, tier = i => i === 0 ? 'LEGENDARY' : i === 1 ? 'MASTER' : i === 2 ? 'ELITE' : 'RANKED';
+    const av = p => `<div class="av">${p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : esc((p.name || '?').trim().charAt(0).toUpperCase())}</div>`;
+    const pod = [1, 0, 2].map(i => P[i] ? `<div class="pod p${i + 1}" data-p="${P[i].id}"><span class="rk">${i + 1}</span>${av(P[i])}<div class="nm"><bdi>${esc(P[i].name)}</bdi></div><div class="pts">${P[i].points}<small>${t('pts')}</small></div><span class="tier">${tier(i)}</span></div>` : '<div></div>').join('');
+    const rows = P.slice(3).map((p, j) => `<div class="row" data-p="${p.id}"><span class="r">${j + 4}</span>${av(p)}<span class="nm"><bdi>${esc(p.name)}</bdi></span><span class="pts">${p.points}<small>${t('pts')}</small></span></div>`).join('');
+    const rec = D.recent.filter(r => r.delta).slice(0, 12).map(r => `<div><span class="d ${r.delta > 0 ? 'p' : 'm'}">${r.delta > 0 ? '+' : ''}${r.delta}</span><span><bdi>${esc(r.name)}</bdi>${r.reason ? ` · <span style="color:var(--mute)">${esc(r.reason)}</span>` : ''}</span><small>${ago(r.at)}</small></div>`).join('');
+    return `<div class="wrap page">${head('top', esc(D.board.title || 'TOP'), esc(LANG === 'en' ? 'Top players' : (D.board.titleAr || t('top'))))}
+      ${D.board.moderators ? `<div class="mods">${t('mods')}: <b>${esc(D.board.moderators)}</b></div>` : ''}
+      ${P.length ? `<div class="two"><div><div class="podium">${pod}</div><div class="rows">${rows}</div></div><div class="panel"><h3>${t('recent').toUpperCase()}</h3><div class="log">${rec || `<div style="color:var(--mute)">${t('noHist')}</div>`}</div></div></div>` : `<div class="empty">${t('noPlayers')}</div>`}</div>`;
+  },
+  builds() {
+    const cls = [...new Set(D.builds.map(b => b.cls).filter(Boolean))];
+    const f = state.cls || '';
+    const list = D.builds.filter(b => !f || b.cls === f);
+    return `<div class="wrap page">${head('builds', 'WEAPON BUILDS')}
+      ${cls.length > 1 ? `<div class="chips"><button class="chip ${!f ? 'on' : ''}" data-cls="">${t('all')}</button>${cls.map(c => `<button class="chip ${f === c ? 'on' : ''}" data-cls="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
+      ${list.length ? `<div class="builds">${list.map(b => `<article class="bd">${b.image ? `<div class="img" data-zoom="${esc(b.image)}"><img src="${esc(b.image)}" alt="${esc(b.name)}" loading="lazy"></div>` : ''}<div class="bi"><div class="bh"><b class="sv">${esc(b.name)}</b>${b.cls ? `<span class="cls">${esc(b.cls)}</span>` : ''}</div>${b.attachments?.length ? `<ul>${b.attachments.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}${b.note ? `<div style="color:#c9ccd3;font-size:14px;line-height:1.7">${esc(b.note)}</div>` : ''}<div class="meta">${b.mode ? esc(b.mode) + ' · ' : ''}${b.by ? t('by') + ' ' + esc(b.by) : ''}</div></div></article>`).join('')}</div>` : `<div class="empty">${t('noBuilds')}</div>`}</div>`;
+  },
+  maps() {
+    const M = Object.fromEntries(D.modes.map(m => [m.id, m]));
+    return `<div class="wrap page">${head('maps', 'MODES & MAPS')}
+      <div class="gh"><b class="sv">SERIES ORDER</b><span>${t('order')}</span><i></i></div>
+      <div class="order">${D.order.map((k, i) => `<div><small>MAP ${i + 1}</small><b>${esc(L(M[k] || {}))}</b></div>`).join('')}</div>
+      ${D.modes.map(m => `<div class="mode"><div class="mode-h"><b class="sv">${esc(m.en.toUpperCase())}</b><span>${esc(m.ar)}</span><div class="set">${m.settings.map(([a, b]) => `<div><small>${esc(a)}</small><strong>${esc(b)}</strong></div>`).join('')}</div></div><div class="maps">${m.maps.map((x, i) => `<div class="map" data-n="${i + 1}">${esc(x)}</div>`).join('')}</div></div>`).join('')}</div>`;
+  },
+  weapons() {
+    const f = state.wc || '';
+    const gs = D.weapons.filter(g => !f || g.en === f);
+    return `<div class="wrap page">${head('weapons', 'WEAPONS')}<p class="hint">${t('wNote')}</p>
+      <div class="chips"><button class="chip ${!f ? 'on' : ''}" data-wc="">${t('all')}</button>${D.weapons.map(g => `<button class="chip ${f === g.en ? 'on' : ''}" data-wc="${esc(g.en)}">${esc(g.en)}</button>`).join('')}</div>
+      ${gs.map(g => group(g, false)).join('')}</div>`;
+  },
+  atts() {
+    return `<div class="wrap page">${head('atts', 'ATTACHMENTS')}
+      <div class="grp"><div class="gh"><b class="sv">AMMO & WEAPON PERKS</b><span>${LANG === 'en' ? '' : 'الذخائر وبيركات الأسلحة'}</span><i></i><em>${D.ammo.length}</em></div><div class="items">${D.ammo.map(o => itemRow(o, false)).join('')}</div></div>
+      <div class="gh"><b class="sv">ATTACHMENTS</b><span>${LANG === 'en' ? '' : 'القطع الممنوعة حسب السلاح'}</span><i></i><em>${D.attachments.length}</em></div><p class="hint">${t('atNote')}</p>
+      <div class="atts">${D.attachments.map(a => `<div class="att"><b class="sv">${esc(a.en)}</b><ul>${a.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div></div>`;
+  },
+  equipment() {
+    return `<div class="wrap page">${head('equipment', 'EQUIPMENT')}
+      <div class="gh"><span class="badge x">✕ BANNED · ${t('banned')}</span><i></i></div>${D.equipment.banned.map(g => group(g, false)).join('')}
+      <div class="gh" style="margin-top:8px"><span class="badge v">✓ ALLOWED · ${t('allowed')}</span><i></i></div><p class="hint">${t('eqNote')}</p>${D.equipment.allowed.map(g => group(g, true)).join('')}</div>`;
+  },
+  perks() { return `<div class="wrap page">${head('perks', 'PERKS')}${D.perks.map(g => group(g, false)).join('')}</div>`; },
+  skills() { return `<div class="wrap page">${head('skills', 'OPERATOR SKILLS')}<p class="hint">${t('skNote')}</p><div class="items">${D.skills.map(o => itemRow(o, true)).join('')}</div></div>`; },
+  streaks() { return `<div class="wrap page">${head('streaks', 'SCORESTREAKS')}<p class="hint">${t('stNote')}</p><div class="items">${D.streaks.map(o => itemRow(o, true)).join('')}</div></div>`; },
+  rules() {
+    return `<div class="wrap page">${head('rules', 'RULES')}<div class="rules">${D.rules.map((r, i) => `<div class="rule"><span class="no">${i + 1}</span><div><b>${esc(r.t)}</b><p>${esc(r.d)}</p></div></div>`).join('')}</div>
+      ${D.settings.rulesSource ? `<p class="hint" style="margin-top:16px">${t('src')}: ${esc(D.settings.rulesSource)}</p>` : ''}</div>`;
+  },
+  picker() {
+    return `<div class="wrap page">${head('picker', 'MAP PICKER')}
+      <div class="chips"><button class="chip ${!state.pm ? 'on' : ''}" data-pm="">${t('any')}</button>${D.modes.map(m => `<button class="chip ${state.pm === m.id ? 'on' : ''}" data-pm="${m.id}">${esc(m.en)}</button>`).join('')}</div>
+      <div class="pick"><div class="slot" id="slot"><div><div class="mm sv">— — —</div><small>${t('roll')}</small></div></div>
+      <div style="display:flex;flex-direction:column;gap:10px;justify-content:center"><button class="btn" id="roll">🎲 ${t('roll')}</button><button class="btn ghost" id="series">${t('rollSeries')}</button></div></div>
+      <div class="series" id="ser"></div></div>`;
+  }
+};
+const state = {};
+function ago(ts) { const s = (Date.now() - ts) / 1000; if (s < 3600) return Math.max(1, Math.round(s / 60)) + (LANG === 'en' ? 'm' : ' د'); if (s < 86400) return Math.round(s / 3600) + (LANG === 'en' ? 'h' : ' س'); return Math.round(s / 86400) + (LANG === 'en' ? 'd' : ' ي'); }
+function route() { return (location.hash.replace(/^#\/?/, '').split('?')[0]) || ''; }
+function render(keepScroll) {
+  if (!D) return;
+  const r = PAGES[route()] ? route() : '';
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'en' ? 'ltr' : 'rtl';
+  $('#lang').textContent = LANG === 'en' ? 'عربي' : 'EN';
+  document.querySelectorAll('.nav a.l').forEach(a => a.classList.toggle('on', a.dataset.r === r));
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+  $('#bName').textContent = $('#fName').textContent = D.settings.name;
+  const y = scrollY;
+  $('#app').innerHTML = PAGES[r]();
+  if (!keepScroll) scrollTo(0, 0); else scrollTo(0, y);
+  if (r === '') bindSearch();
+}
+/* search */
+let IDX = [];
+function buildIndex() {
+  IDX = [];
+  const add = (name, sub, r, st) => IDX.push({ name, sub, r, st, k: (name + ' ' + sub).toLowerCase() });
+  D.weapons.forEach(g => g.items.forEach(o => add(o.en, g.en, 'weapons', 'x')));
+  D.attachments.forEach(a => a.items.forEach(x => add(x, a.en, 'atts', 'x')));
+  D.ammo.forEach(o => add(o.en, o.ar || '', 'atts', 'x'));
+  D.equipment.banned.forEach(g => g.items.forEach(o => add(o.en, o.ar || '', 'equipment', 'x')));
+  D.equipment.allowed.forEach(g => g.items.forEach(o => add(o.en, o.ar || '', 'equipment', 'v')));
+  D.perks.forEach(g => g.items.forEach(o => add(o.en, (o.ar || '') + ' · ' + g.en, 'perks', 'x')));
+  D.skills.forEach(o => add(o.en, o.ar || '', 'skills', 'v'));
+  D.streaks.forEach(o => add(o.en, o.ar || '', 'streaks', 'v'));
+  D.modes.forEach(m => m.maps.forEach(x => add(x, m.en, 'maps', 'v')));
+  D.builds.forEach(b => add(b.name, 'BUILD ' + (b.cls || ''), 'builds', ''));
+  D.board.players.forEach(p => add(p.name, 'PLAYER', 'top', ''));
+}
+function bindSearch() {
+  const q = $('#q'), res = $('#res');
+  q.oninput = () => {
+    const v = q.value.trim().toLowerCase();
+    if (v.length < 2) { res.hidden = true; return; }
+    const hits = IDX.filter(x => x.k.includes(v)).slice(0, 25);
+    res.hidden = false;
+    res.innerHTML = hits.length ? hits.map(h => `<a href="#/${h.r}"><span><b style="direction:ltr;unicode-bidi:plaintext">${esc(h.name)}</b> <small>${esc(h.sub)}</small></span>${h.st ? `<span class="st ${h.st}">${h.st === 'v' ? '✓' : '✕'}</span>` : ''}</a>`).join('') : `<div style="padding:14px;color:var(--mute)">${t('noRes')}</div>`;
+  };
+}
+/* picker */
+function pickMap(modeId) {
+  const ms = modeId ? D.modes.filter(m => m.id === modeId) : D.modes;
+  const m = ms[Math.floor(Math.random() * ms.length)];
+  return { m, map: m.maps[Math.floor(Math.random() * m.maps.length)] };
+}
+function spin() {
+  const slot = $('#slot'); let n = 0;
+  const iv = setInterval(() => {
+    const r = pickMap(state.pm);
+    slot.innerHTML = `<div><div class="mm sv">${esc(r.map)}</div><small>${esc(L(r.m))}</small></div>`;
+    if (++n > 14) clearInterval(iv);
+  }, 70);
+}
+function series() {
+  const used = {}, M = Object.fromEntries(D.modes.map(m => [m.id, m]));
+  $('#ser').innerHTML = D.order.map((k, i) => {
+    const m = M[k]; if (!m) return '';
+    const pool = m.maps.filter(x => !(used[k] || []).includes(x));
+    const map = (pool.length ? pool : m.maps)[Math.floor(Math.random() * (pool.length || m.maps.length))];
+    (used[k] ||= []).push(map);
+    return `<div><span class="k">MAP ${i + 1}</span><b class="sv">${esc(map)}</b><span>${esc(L(m))}</span></div>`;
+  }).join('');
+}
+/* modal */
+function modal(html) { $('#mc').innerHTML = html; $('#modal').hidden = false; }
+$('#modal').onclick = e => { if (e.target.id === 'modal' || e.target.closest('.x')) $('#modal').hidden = true; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#modal').hidden = true; });
+document.addEventListener('click', e => {
+  const z = e.target.closest('[data-zoom]'); if (z) return modal(`<img class="zoom" src="${esc(z.dataset.zoom)}" alt="">`);
+  const p = e.target.closest('[data-p]');
+  if (p) {
+    const pl = D.board.players.find(x => x.id === p.dataset.p); if (!pl) return;
+    const i = D.board.players.indexOf(pl);
+    const h = (D.recent || []).filter(r => r.id === pl.id);
+    return modal(`<div class="mbox"><button class="x">×</button><div style="text-align:center"><div class="av" style="width:90px;height:90px;font-size:32px">${pl.avatar ? `<img src="${esc(pl.avatar)}" alt="">` : esc(pl.name.charAt(0).toUpperCase())}</div><h3 style="font-size:22px"><bdi>${esc(pl.name)}</bdi></h3>${pl.uid ? `<div style="color:var(--mute);direction:ltr">UID ${esc(pl.uid)}</div>` : ''}<div class="pts" style="font-size:30px">${pl.points}<small>${t('pts')}</small></div><span class="tier">#${i + 1}</span></div><h4 style="margin:18px 0 6px;font:800 13px Cinzel;letter-spacing:.14em;color:#d7dae0">${t('history').toUpperCase()}</h4><div class="log">${h.length ? h.map(r => `<div><span class="d ${r.delta > 0 ? 'p' : 'm'}">${r.delta > 0 ? '+' : ''}${r.delta}</span><span>${esc(r.reason || '—')}</span><small>${ago(r.at)}</small></div>`).join('') : `<div style="color:var(--mute)">${t('noHist')}</div>`}</div></div>`);
+  }
+  const c = e.target.closest('[data-cls],[data-wc],[data-pm]');
+  if (c) { if ('cls' in c.dataset) state.cls = c.dataset.cls; if ('wc' in c.dataset) state.wc = c.dataset.wc; if ('pm' in c.dataset) state.pm = c.dataset.pm; return render(true); }
+  if (e.target.closest('#roll')) return spin();
+  if (e.target.closest('#series')) return series();
+});
+$('#lang').onclick = () => { LANG = LANG === 'en' ? 'ar' : 'en'; try { localStorage.setItem('tt_lang', LANG); } catch {} render(true); };
+addEventListener('hashchange', () => render());
+async function load() {
+  try {
+    const d = await fetch('/api/data', { cache: 'no-store' }).then(r => r.json());
+    const first = !D; D = d; buildIndex(); render(!first);
+  } catch (e) { if (!D) $('#app').innerHTML = '<div class="wrap page"><div class="empty">تعذر تحميل البيانات، حدّث الصفحة</div></div>'; }
+}
+load(); setInterval(() => { if (!document.hidden && route() === 'top') load(); }, 60000);
+</script>
+</body>
+</html>
