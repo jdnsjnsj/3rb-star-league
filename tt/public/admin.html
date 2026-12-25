@@ -170,7 +170,7 @@ const V = {
   media: () => mediaV(),
   board() {
     const P = [...D.board.players].sort((a, b) => b.points - a.points);
-    return `<div class="card"><h2>إضافة لاعبة</h2><div class="row"><input id="nName" placeholder="الاسم"><input id="nUid" placeholder="UID (اختياري)"><input id="nPts" type="number" placeholder="النقاط" value="0"></div><label>صورة (اختياري)</label><input id="nImg" type="file" accept="image/*"><button class="btn" id="addP" style="margin-top:10px">إضافة</button></div>
+    return `<div class="card"><h2>إضافة لاعبة</h2><div class="row"><input id="nName" placeholder="الاسم"><input id="nUid" placeholder="يوزر الديسكورد (اختياري)"><input id="nPts" type="number" placeholder="النقاط" value="0"></div><label>صورة (اختياري)</label><input id="nImg" type="file" accept="image/*"><button class="btn" id="addP" style="margin-top:10px">إضافة</button></div>
       <div class="card"><h2>اللاعبات (${P.length})</h2><small class="m">اكتب رقم (مثل 5 أو -3) وسبب، واضغط ✓ عشان تضيف أو تنقص نقاط.</small>
       ${P.map((p, i) => `<div class="pl" data-id="${p.id}"><span style="font:900 14px Cinzel;width:24px">${i + 1}</span><div class="av">${p.avatar ? `<img src="${esc(p.avatar)}">` : esc(p.name.charAt(0))}</div><span class="n">${esc(p.name)}${p.uid ? ` <small class="m">${esc(p.uid)}</small>` : ''}</span><span class="p">${p.points}</span><input type="number" class="d" placeholder="±"><input class="rs" placeholder="السبب (اختياري)"><button class="btn s pts">✓</button><button class="btn g s ed">تعديل</button><button class="btn r s del">حذف</button></div>`).join('') || '<p class="m">لا يوجد</p>'}</div>
       <div class="card"><h2>عنوان القسم والمشرفات</h2><div class="row"><div><label>العنوان (إنقليزي)</label><input id="bT" value="${esc(D.board.title)}"></div><div><label>العنوان (عربي)</label><input id="bTa" value="${esc(D.board.titleAr)}"></div></div><label>أسماء المشرفات</label><input id="bM" value="${esc(D.board.moderators)}"><button class="btn" id="saveMeta" style="margin-top:10px">حفظ</button></div>
@@ -207,7 +207,7 @@ const B = {
       r.querySelector('.ed').onclick = async () => {
         const p = D.board.players.find(x => x.id === id);
         const name = prompt('الاسم', p.name); if (name == null) return;
-        const uid = prompt('UID', p.uid || ''); if (uid == null) return;
+        const uid = prompt('يوزر الديسكورد', p.uid || ''); if (uid == null) return;
         const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
         const go = async img => { try { await api('player-edit', { id, name, uid, image: img || '' }); toast('تم ✓'); show(); } catch (e) { toast(e.message, 1); } };
         if (confirm('تبي تغيّر الصورة؟')) { inp.onchange = async () => go(await readImg(inp.files[0], 400)); inp.click(); } else go('');
