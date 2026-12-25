@@ -89,7 +89,37 @@ function playerFromTok(t) {
   if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return null;
   return db.board.players.find(x => x.id === id) || null;
 }
-const meView = p => ({ id: p.id, uid: p.uid, name: p.name, av: p.av || 0, avatar: p.avatar || '', points: p.points });
+// ---------- CODM profile lookup (unofficial, via the store's UID check) ----------
+const CODM_CACHE = new Map(); const lookHits = new Map();
+const devId = crypto.randomUUID();
+async function codmRaw(uid, country = 'IN', hop = 0) {
+  const r = await fetch('https://order-sg.codashop.com/validate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ country, voucherTypeName: 'CALL_OF_DUTY_MOBILE_WL', whiteLabelId: '1', deviceId: devId, userId: uid }), signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error('http ' + r.status);
+  const d = await r.json();
+  if (d.errorCode === -200 && d.homeBaseCountry2Name && hop < 2) return codmRaw(uid, d.homeBaseCountry2Name, hop + 1);
+  if (d.success === false || !d.result || typeof d.result !== 'object') return null;
+  return { ...d.result, country };
+}
+async function codmMirror(uid) {
+  const r = await fetch('https://callofdutymobile.vercel.app/user/' + encodeURIComponent(uid), { signal: AbortSignal.timeout(10000) });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 404 || d.error === 'User not found') return null;
+  if (!d.success) throw new Error('mirror');
+  return { nickname: d.nickname, picUrl: d.pic, level: d.level && d.level.current, customReadableMpRank: d.rank && d.rank.multiplayerRank, customMpRankImageUrl: d.rank && d.rank.image, rating: d.rank && d.rank.rating, country: d.countryCode };
+}
+const httpsUrl = u => /^https:\/\/[^\s"'<>]+$/.test(u || '') ? String(u).slice(0, 400) : '';
+async function codmLookup(uid) {
+  const c = CODM_CACHE.get(uid); if (c && c.t > Date.now() - 6 * 36e5) return c.v;
+  let raw, ok = false;
+  try { raw = await codmRaw(uid); ok = true; } catch {}
+  if (!ok) { try { raw = await codmMirror(uid); ok = true; } catch {} }
+  if (!ok) return { unavailable: true };
+  const v = raw ? { found: true, nickname: str(raw.nickname, 32), pic: httpsUrl(raw.picUrl), level: +raw.level || 0, rank: str(raw.customReadableMpRank, 40), rankImg: httpsUrl(raw.customMpRankImageUrl), rating: +raw.rating || 0, country: str(raw.country, 4) } : { found: false };
+  CODM_CACHE.set(uid, { t: Date.now(), v }); if (CODM_CACHE.size > 2000) CODM_CACHE.clear();
+  return v;
+}
+function applyGame(pl, g) { if (g && g.found) Object.assign(pl, { gname: g.nickname, pic: g.pic, level: g.level, rank: g.rank, rankImg: g.rankImg, rating: g.rating, country: g.country, synced: Date.now() }); }
+const meView = p => ({ id: p.id, uid: p.uid, name: p.name, av: p.av || 0, avatar: p.avatar || '', pic: p.pic || '', level: p.level || 0, rank: p.rank || '', rankImg: p.rankImg || '', points: p.points });
 const pFails = new Map();
 function changed(tag) { db.updated = Date.now(); cache = null; save(); if (tag) snapshot(tag); }
 
@@ -134,6 +164,13 @@ const server = http.createServer(async (req, res) => {
       if (!/^[a-f0-9]{12}\.(png|jpg|webp|gif)$/.test(f)) return send(res, 404, 'Not found');
       return serveFile(res, path.join(IMG, f), 'public, max-age=31536000, immutable');
     }
+    if (p.startsWith('/api/codm/') && req.method === 'GET') {
+      const uid = decodeURIComponent(p.slice(10)).replace(/\s/g, '');
+      if (!/^\d{5,20}$/.test(uid)) return send(res, 400, { error: 'المعرّف (UID) لازم يكون أرقام بس' });
+      const k = ip + ':' + Math.floor(Date.now() / 60e3), n = (lookHits.get(k) || 0) + 1; lookHits.set(k, n); if (lookHits.size > 5000) lookHits.clear();
+      if (n > 12) return send(res, 429, { error: 'محاولات كثيرة، جرّب بعد دقيقة' });
+      return send(res, 200, await codmLookup(uid));
+    }
     if (p.startsWith('/api/me/')) {
       if (req.method !== 'POST') return send(res, 405, { error: 'method' });
       const act = p.slice(8), b = await readBody(req, 2e4);
@@ -145,13 +182,16 @@ const server = http.createServer(async (req, res) => {
         if (!/^\d{4}$/.test(pin)) return send(res, 400, { error: 'الرمز السري لازم يكون 4 أرقام' });
         let pl = db.board.players.find(x => x.uid === uid);
         if (act === 'join') {
-          const name = str(b.name, 24); const av = Math.max(1, Math.min(8, Math.round(+b.av || 1)));
-          if (name.length < 2) return send(res, 400, { error: 'اكتب اسمك في اللعبة' });
           if (pl && pl.pin) return send(res, 409, { error: 'هذا المعرّف مسجّل من قبل، سجّل دخول' });
+          const g = await codmLookup(uid);
+          if (g.found === false) return send(res, 404, { error: 'ما لقينا حساب كود موبايل بهذا المعرّف، تأكد منه' });
+          const name = str(b.name, 24) || (g.found ? g.nickname : '');
+          let av = Math.max(0, Math.min(8, Math.round(+b.av || 0))); if (!av && !(g.found && g.pic)) av = 1;
+          if (name.length < 2) return send(res, 400, { error: 'اكتب اسمك في اللعبة' });
           const salt = crypto.randomBytes(8).toString('hex');
           if (!pl) { pl = { id: id(), uid, name, points: 0, avatar: '', joined: Date.now() }; db.board.players.push(pl); }
           else pl.name = name;
-          Object.assign(pl, { av, salt, pin: hashPin(pin, salt) });
+          Object.assign(pl, { av, salt, pin: hashPin(pin, salt) }); applyGame(pl, g);
           changed('join');
         } else {
           if (!pl || !pl.pin || !crypto.timingSafeEqual(Buffer.from(hashPin(pin, pl.salt), 'hex'), Buffer.from(pl.pin, 'hex'))) {
@@ -164,10 +204,10 @@ const server = http.createServer(async (req, res) => {
       }
       const pl = playerFromTok(b.token);
       if (!pl) return send(res, 401, { error: 'سجّل دخول من جديد' });
-      if (act === 'get') return send(res, 200, { me: meView(pl) });
+      if (act === 'get') { if (!pl.synced || pl.synced < Date.now() - 12 * 36e5) codmLookup(pl.uid).then(g => { if (g.found) { applyGame(pl, g); changed(); } }).catch(() => {}); return send(res, 200, { me: meView(pl) }); }
       if (act === 'update') {
         if (b.name != null) { const n = str(b.name, 24); if (n.length < 2) return send(res, 400, { error: 'الاسم قصير' }); pl.name = n; }
-        if (b.av != null) pl.av = Math.max(1, Math.min(8, Math.round(+b.av || 1)));
+        if (b.av != null) { pl.av = Math.max(0, Math.min(8, Math.round(+b.av || 0))); if (!pl.av && !pl.pic) pl.av = 1; }
         changed('me'); return send(res, 200, { me: meView(pl) });
       }
       return send(res, 404, { error: 'unknown' });
@@ -261,4 +301,10 @@ const server = http.createServer(async (req, res) => {
     return send(res, e.message === 'big' ? 413 : 400, { error: e.message === 'big' ? 'الملف كبير' : (e.message || 'خطأ') });
   }
 });
+setInterval(async () => {
+  const stale = db.board.players.filter(p => /^\d{5,20}$/.test(p.uid || '') && (!p.synced || p.synced < Date.now() - 24 * 36e5)).slice(0, 15);
+  let ch = false;
+  for (const p of stale) { const g = await codmLookup(p.uid).catch(() => null); if (g && g.found) { applyGame(p, g); ch = true; } else if (g && g.found === false) p.synced = Date.now(); await new Promise(r => setTimeout(r, 3000)); }
+  if (ch) changed();
+}, 30 * 60e3);
 server.listen(PORT, () => console.log('TIME TRIAL on', PORT));
