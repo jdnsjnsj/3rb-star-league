@@ -11,12 +11,15 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const PUB = path.join(__dirname, 'public');
 const IMG = path.join(DATA_DIR, 'img');
 const FILE = path.join(DATA_DIR, 'site.json');
+const MEDIA = {};
+try { const mj = JSON.parse(fs.readFileSync(path.join(__dirname, 'media.json'), 'utf8')); for (const k of Object.keys(mj)) if (/^[a-z0-9-]+\.webp$/.test(k)) MEDIA[k] = Buffer.from(mj[k], 'base64'); } catch {}
 fs.mkdirSync(IMG, { recursive: true });
 fs.mkdirSync(path.join(DATA_DIR, 'versions'), { recursive: true });
 
 let db;
 try { db = JSON.parse(fs.readFileSync(FILE, 'utf8')); }
 catch { db = JSON.parse(fs.readFileSync(path.join(__dirname, 'seed.json'), 'utf8')); save(); }
+if (!db.assets || typeof db.assets !== 'object') db.assets = {};
 
 function save() {
   const tmp = FILE + '.tmp';
@@ -247,11 +250,20 @@ const server = http.createServer(async (req, res) => {
         dropImage(db.builds[i].image); db.builds.splice(i, 1); changed('build-del'); return send(res, 200, { ok: true });
       }
       if (act === 'logo') { const u = saveImage(b.image); if (db.settings.logoFile) dropImage('/img/' + db.settings.logoFile); db.settings.logoFile = path.basename(u); changed('logo'); return send(res, 200, { ok: true }); }
+      if (act === 'asset') {
+        const aid = str(b.id, 80);
+        if (!/^[a-z]{1,8}:[a-z0-9-]{1,60}$/.test(aid)) return send(res, 400, { error: 'معرّف صورة غير صالح' });
+        const old = db.assets[aid];
+        if (b.image) db.assets[aid] = saveImage(b.image); else delete db.assets[aid];
+        if (old) dropImage(old);
+        changed('asset'); return send(res, 200, { ok: true, url: db.assets[aid] || '' });
+      }
       if (act === 'logout') { sessions.delete((req.headers.authorization || '').replace(/^Bearer /, '')); return send(res, 200, { ok: true }); }
       return send(res, 404, { error: 'unknown' });
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method');
     if (p === '/assets/logo.webp') { const lf = db.settings.logoFile; if (lf && /^[a-f0-9]{12}\.(png|jpg|webp|gif)$/.test(lf)) return serveFile(res, path.join(IMG, lf), 'no-cache'); return serveFile(res, path.join(PUB, 'assets', 'favicon.png'), 'no-cache'); }
+    if (p.startsWith('/media/') && MEDIA[p.slice(7)]) { const mb = MEDIA[p.slice(7)]; res.writeHead(200, { 'Content-Type': 'image/webp', 'Content-Length': mb.length, 'Cache-Control': 'public, max-age=604800' }); return res.end(mb); }
     if (p === '/admin' || p === '/admin/') return serveFile(res, path.join(PUB, 'admin.html'));
     const f = path.normalize(path.join(PUB, decodeURIComponent(p)));
     if (!f.startsWith(PUB)) return send(res, 403, 'no');
