@@ -429,6 +429,23 @@ body::after{background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(255,59,9
 }
 @media (max-width:420px){.bd ul.ag{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv,.rv .no{opacity:1;transform:none}}
+/* ===== v4: avatar picker (upload + crop + presets) ===== */
+.avpick button{overflow:hidden;padding:0;position:relative}
+.avpick button img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.avpick .up{border-style:dashed;border-color:var(--line2)}
+.avpick .up.on{border-style:solid;border-color:#fff}
+.avpick .plus{font:300 44px/1 Cairo,sans-serif;color:#dfe3ea;margin-top:-4px}
+.avpick .up:hover .plus{color:#fff}
+.avtools{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}
+.avhint{color:var(--mute);font-size:13px;font-weight:600;margin:-6px 0 14px}
+.crop{text-align:center}
+.crop h3{font-size:15px;font-weight:700;margin:4px 40px 16px;color:#d6d9df}
+.cv{position:relative;margin:0 auto 16px;border-radius:50%;overflow:hidden;touch-action:none;cursor:grab;direction:ltr;background:#111;box-shadow:0 0 0 3px #fff,0 0 34px rgba(255,255,255,.22)}
+.cv:active{cursor:grabbing}
+.cv img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.crop input[type=range]{width:min(280px,100%);accent-color:#fff;margin-bottom:16px}
+.crop .row2{display:flex;gap:10px;justify-content:center}
+@media (max-width:420px){.avpick{gap:8px}.avpick .plus{font-size:36px}}
 </style>
 </head>
 <body>
@@ -486,7 +503,7 @@ const IC = {
 };
 const AVS = ["<path d=\"M22 66 18 32l18 16 14-24 14 24 18-16-4 34zM24 71h52v7H24z\"/>", "<path fill-rule=\"evenodd\" d=\"M50 18c-17 0-29 12-29 28 0 9 4 15 10 19v12h8v-6h5v6h12v-6h5v6h8V65c6-4 10-10 10-19 0-16-12-28-29-28zM38 42a7 7 0 1 1 0 15 7 7 0 0 1 0-15zm24 0a7 7 0 1 1 0 15 7 7 0 0 1 0-15zM50 58l5 8h-10z\"/>", "<g fill=\"none\" stroke-width=\"6\"><circle cx=\"50\" cy=\"50\" r=\"22\"/><path d=\"M50 16v18M50 66v18M16 50h18M66 50h18\"/></g><circle cx=\"50\" cy=\"50\" r=\"4\"/>", "<path d=\"M50 16c5 15 21 21 21 40a21 21 0 0 1-42 0c0-10 6-17 10-23 1 8 5 12 9 13-3-10 0-21 2-30z\"/>", "<path d=\"M57 14 29 55h17l-6 31 30-43H53z\"/>", "<g fill=\"none\" stroke-width=\"6\" stroke-linecap=\"round\"><path d=\"M27 27l46 46M73 27 27 73M62 79l17-17M21 62l17 17\"/></g>", "<path d=\"M57 20a31 31 0 1 0 24 47 25 25 0 1 1-24-47z\"/><path d=\"M68 26l3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z\"/>", "<path d=\"M30 32h40l13 16-33 36-33-36z\"/><path fill=\"none\" stroke=\"#0a0a0c\" stroke-width=\"2.5\" d=\"M17 48h66M38 32l-5 16 17 36 17-36-5-16M33 48l17-16 17 16\"/>"];
 const avSvg = n => `<svg class="avs" viewBox="0 0 100 100" fill="#dfe3ea" stroke="#dfe3ea">${AVS[(n || 1) - 1] || AVS[0]}</svg>`;
-const avIn = p => p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : p.av ? avSvg(p.av) : esc((p.name || '?').trim().charAt(0).toUpperCase());
+const avIn = p => { const pr = p.av > 0 && AS('av:' + p.av); return pr ? `<img src="${esc(pr)}" alt="" loading="lazy">` : p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : esc((p.name || '?').trim().charAt(0).toUpperCase()); };
 const ico = k => `<div class="ico"><svg viewBox="0 0 24 24">${IC[k]}</svg></div>`;
 const SECTIONS = [
   ['top', 'TOP'], ['me', 'MY ACCOUNT'], ['builds', 'WEAPON BUILDS'], ['maps', 'MODES & MAPS'], ['weapons', 'WEAPONS'], ['atts', 'ATTACHMENTS'], ['equipment', 'EQUIPMENT'],
@@ -749,6 +766,103 @@ addEventListener('scroll', () => {
     if (prev) D.board.players.forEach(p => { if (prev[p.id] != null && prev[p.id] !== p.points) document.querySelectorAll(`[data-p="${p.id}"]`).forEach(el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }); });
   };
 }
+/* ===== v4: avatar picker — slot 1 = own photo (upload + crop), others = admin presets av:1..8 ===== */
+Object.assign(T, {
+  phUp: ['رفع صورة من جهازك', 'Upload a photo'], phChange: ['تغيير الصورة', 'Change photo'], phDel: ['حذف الصورة', 'Remove photo'],
+  phHint: ['اضغط على الدائرة الأولى (+) عشان ترفع صورتك.', 'Tap the first circle (+) to upload your photo.'],
+  phCrop: ['حرّك الصورة وكبّرها لين تضبط داخل الدائرة', 'Drag and zoom until it fits the circle'], cancel: ['إلغاء', 'Cancel'],
+  phBad: ['ما قدرنا نقرأ الصورة، جرّب صورة ثانية', 'Could not read that image, try another'], phSaved: ['انحفظت صورتك ✓', 'Photo saved ✓']
+});
+const PRESETS = () => [1, 2, 3, 4, 5, 6, 7, 8].filter(n => AS('av:' + n));
+const myPhoto = () => ME ? (ME.avatar || '') : (state.photo || '');
+function defSel() {
+  const pr = PRESETS();
+  if (ME) return ME.av > 0 && AS('av:' + ME.av) ? ME.av : (ME.avatar ? 0 : (pr[0] ?? 0));
+  return state.photo ? 0 : (pr[0] ?? 0);
+}
+function avPick() {
+  if (state.sel == null) state.sel = defSel();
+  const ph = myPhoto(), s = state.sel;
+  return `<div class="avpick"><button type="button" class="up ${s === 0 ? 'on' : ''}" data-av="0" title="${t('phUp')}" aria-label="${t('phUp')}">${ph ? `<img src="${esc(ph)}" alt="">` : '<span class="plus">+</span>'}</button>${PRESETS().map(n => `<button type="button" data-av="${n}" class="${s === n ? 'on' : ''}"><img src="${esc(AS('av:' + n))}" alt="" loading="lazy"></button>`).join('')}</div>
+    ${ph ? `<div class="avtools"><button type="button" class="chip" id="phChange">${t('phChange')}</button><button type="button" class="chip" id="phDel">${t('phDel')}</button></div>` : `<p class="avhint">${t('phHint')}</p>`}<input type="file" id="phFile" accept="image/*" hidden>`;
+}
+PAGES.me = function () {
+  if (ME) {
+    const P = D.board.players, i = P.findIndex(x => x.id === ME.id);
+    if (state.sel == null) state.sel = defSel();
+    return `<div class="wrap page auth">${head('me', 'MY ACCOUNT', t('me'))}<div class="mecard"><div class="av">${avIn({ ...ME, av: state.sel })}</div><h3 style="font-size:22px"><bdi>${esc(ME.name)}</bdi></h3><div style="color:var(--mute);direction:ltr">@${esc(ME.uid)}</div><div class="pts" style="font-size:28px">${ME.points}<small>${t('pts')}</small></div>${i >= 0 ? `<span class="tier">${t('rank')} #${i + 1}</span>` : ''}</div>
+      <label class="fld"><span>${t('gname')}</span><input id="mName" maxlength="24" value="${esc(ME.name)}"></label>
+      <div class="fld"><span>${t('pickAv')}</span>${avPick()}</div>
+      <div class="err" id="mErr"></div><div style="display:flex;gap:10px"><button class="btn" id="mSave">${t('save')}</button><button class="btn ghost" id="mOut">${t('logout')}</button></div></div>`;
+  }
+  const tab = state.meTab || 'join';
+  return `<div class="wrap page auth">${head('me', 'MY ACCOUNT', t('meNote'))}<div class="tabs2"><button data-mt="join" class="${tab === 'join' ? 'on' : ''}">${t('join')}</button><button data-mt="login" class="${tab === 'login' ? 'on' : ''}">${t('login')}</button></div>
+    <label class="fld"><span>${t('uid')}</span><input id="aUid" autocapitalize="none" autocomplete="username" spellcheck="false" maxlength="33" dir="ltr" placeholder="username"></label>
+    ${tab === 'join' ? `<label class="fld"><span>${t('gname')}</span><input id="aName" maxlength="24"></label>` : ''}
+    <label class="fld"><span>${t('pin')}</span><input id="aPin" type="password" inputmode="numeric" maxlength="4" dir="ltr" placeholder="••••"></label>
+    ${tab === 'join' ? `<div class="fld"><span>${t('pickAv')}</span>${avPick()}</div>` : ''}
+    <div class="err" id="aErr"></div><button class="btn" id="aGo" style="width:100%">${tab === 'join' ? t('join') : t('login')}</button></div>`;
+};
+function showErr(m) { const e = $('#mErr') || $('#aErr'); if (e) { e.style.color = ''; e.textContent = m; } }
+function cropper(file, done) {
+  if (!file || !/^image\//.test(file.type)) return showErr(t('phBad'));
+  const url = URL.createObjectURL(file), im = new Image();
+  im.onerror = () => { URL.revokeObjectURL(url); showErr(t('phBad')); };
+  im.onload = () => {
+    const V = Math.min(280, innerWidth - 90);
+    modal(`<div class="mbox crop"><button class="x" aria-label="${t('cancel')}">×</button><h3>${t('phCrop')}</h3><div class="cv" id="cv" style="width:${V}px;height:${V}px"><img id="ci" src="${url}" alt=""></div><input type="range" id="cz" min="1" max="3" step="0.01" value="1" aria-label="zoom"><div class="row2"><button class="btn" id="cOk">${t('save')}</button><button class="btn ghost" id="cNo">${t('cancel')}</button></div></div>`);
+    const ci = $('#ci'), cv = $('#cv'), base = Math.max(V / im.naturalWidth, V / im.naturalHeight);
+    let z = 1, x = 0, y = 0, drag = null;
+    const dims = () => [im.naturalWidth * base * z, im.naturalHeight * base * z];
+    const draw = () => { const [w, h] = dims(), mx = (w - V) / 2, my = (h - V) / 2; x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y)); ci.style.width = w + 'px'; ci.style.height = h + 'px'; ci.style.transform = `translate(${(V - w) / 2 + x}px,${(V - h) / 2 + y}px)`; };
+    draw();
+    cv.onpointerdown = e => { drag = { sx: e.clientX, sy: e.clientY, x, y }; cv.setPointerCapture(e.pointerId); };
+    cv.onpointermove = e => { if (!drag) return; x = drag.x + e.clientX - drag.sx; y = drag.y + e.clientY - drag.sy; draw(); };
+    cv.onpointerup = cv.onpointercancel = () => { drag = null; };
+    cv.onwheel = e => { e.preventDefault(); z = Math.max(1, Math.min(3, z - e.deltaY * 0.002)); $('#cz').value = z; draw(); };
+    $('#cz').oninput = e => { z = +e.target.value; draw(); };
+    const close = () => { $('#modal').hidden = true; URL.revokeObjectURL(url); };
+    $('#cNo').onclick = close;
+    $('#cOk').onclick = () => {
+      const S = 400, k = S / V, c = document.createElement('canvas'), [w, h] = dims(); c.width = c.height = S;
+      const g = c.getContext('2d'); g.fillStyle = '#111'; g.fillRect(0, 0, S, S); g.drawImage(im, ((V - w) / 2 + x) * k, ((V - h) / 2 + y) * k, w * k, h * k);
+      let u = c.toDataURL('image/webp', .85); if (!u.startsWith('data:image/webp')) u = c.toDataURL('image/jpeg', .88);
+      close(); done(u);
+    };
+  };
+  im.src = url;
+}
+document.addEventListener('change', e => {
+  if (e.target.id !== 'phFile') return;
+  const f = e.target.files[0]; e.target.value = '';
+  cropper(f, async u => {
+    if (ME) {
+      try { const j = await meApi('update', { token: METOK, photo: u }); ME = j.me; state.sel = 0; meBtn(); await load(); render(true); const m = $('#mErr'); if (m) { m.style.color = 'var(--ok)'; m.textContent = t('phSaved'); } }
+      catch (x) { showErr(x.message); if (x.code === 401) { setMe('', null); render(); } }
+    } else { state.photo = u; state.sel = 0; render(true); }
+  });
+});
+async function avClick(e) {
+  const b = e.target.closest('[data-av]');
+  if (b) {
+    const n = +b.dataset.av;
+    if (n === 0 && (state.sel === 0 || !myPhoto())) { $('#phFile')?.click(); return true; }
+    state.sel = n; document.querySelectorAll('[data-av]').forEach(x => x.classList.toggle('on', x === b));
+    const big = document.querySelector('.mecard .av'); if (big && ME) big.innerHTML = avIn({ ...ME, av: n });
+    return true;
+  }
+  if (e.target.closest('#phChange')) { $('#phFile')?.click(); return true; }
+  if (e.target.closest('#phDel')) {
+    const pr = PRESETS();
+    if (ME) {
+      if (!confirm(t('phDel') + '؟')) return true;
+      try { const j = await meApi('update', { token: METOK, photoDel: 1, av: state.sel === 0 ? (pr[0] ?? 0) : state.sel }); ME = j.me; state.sel = null; meBtn(); await load(); render(true); }
+      catch (x) { showErr(x.message); }
+    } else { state.photo = ''; state.sel = pr[0] ?? 0; render(true); }
+    return true;
+  }
+  return false;
+}
 const state = {};
 function ago(ts) { const s = (Date.now() - ts) / 1000; if (s < 3600) return Math.max(1, Math.round(s / 60)) + (LANG === 'en' ? 'm' : ' د'); if (s < 86400) return Math.round(s / 3600) + (LANG === 'en' ? 'h' : ' س'); return Math.round(s / 86400) + (LANG === 'en' ? 'd' : ' ي'); }
 function route() { return (location.hash.replace(/^#\/?/, '').split('?')[0]) || ''; }
@@ -852,13 +966,13 @@ function meBtn() { const b = $('#meBtn'); if (!b) return; b.innerHTML = ME ? `<s
 async function meLoad() { if (!METOK) return meBtn(); try { const j = await meApi('get', { token: METOK }); ME = j.me; } catch (e) { if (e.code === 401) setMe('', null); } meBtn(); }
 document.addEventListener('click', async e => {
   const mt = e.target.closest('[data-mt]'); if (mt) { state.meTab = mt.dataset.mt; return render(true); }
-  const avb = e.target.closest('[data-av]'); if (avb) { state.av = +avb.dataset.av; document.querySelectorAll('[data-av]').forEach(x => x.classList.toggle('on', x === avb)); const big = document.querySelector('.mecard .av'); if (big && ME && !ME.avatar) big.innerHTML = avSvg(state.av); return; }
+  if (await avClick(e)) return;
   if (e.target.closest('#aGo')) {
     const tab = state.meTab || 'join', err = $('#aErr'); err.textContent = '';
-    try { const j = await meApi(tab, { uid: $('#aUid').value, pin: $('#aPin').value, name: $('#aName')?.value, av: state.av }); setMe(j.token, j.me); state.av = 0; await load(); location.hash = '#/me'; render(); } catch (x) { err.textContent = x.message; }
+    try { const j = await meApi(tab, { uid: $('#aUid').value, pin: $('#aPin').value, name: $('#aName')?.value, av: state.sel ?? 0, photo: state.sel === 0 && state.photo ? state.photo : undefined }); setMe(j.token, j.me); state.sel = null; state.photo = undefined; await load(); location.hash = '#/me'; render(); } catch (x) { err.textContent = x.message; }
   }
-  if (e.target.closest('#mSave')) { const err = $('#mErr'); err.textContent = ''; try { const j = await meApi('update', { token: METOK, name: $('#mName').value, av: state.av }); ME = j.me; meBtn(); await load(); err.style.color = 'var(--ok)'; err.textContent = t('saved'); } catch (x) { err.textContent = x.message; if (x.code === 401) { setMe('', null); render(); } } }
-  if (e.target.closest('#mOut')) { setMe('', null); state.av = 0; render(); }
+  if (e.target.closest('#mSave')) { const err = $('#mErr'); err.textContent = ''; try { const j = await meApi('update', { token: METOK, name: $('#mName').value, av: state.sel ?? 0 }); ME = j.me; meBtn(); await load(); err.style.color = 'var(--ok)'; err.textContent = t('saved'); } catch (x) { err.textContent = x.message; if (x.code === 401) { setMe('', null); render(); } } }
+  if (e.target.closest('#mOut')) { setMe('', null); state.sel = null; state.photo = undefined; render(); }
 });
 load(); meLoad(); setInterval(() => { if (!document.hidden && route() === 'top') load(); }, 60000);
 </script>
