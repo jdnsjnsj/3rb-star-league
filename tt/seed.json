@@ -1,0 +1,92 @@
+{
+  "settings": {
+    "name": "TIME TRIAL",
+    "tagline": "SCRIM DATABASE",
+    "taglineAr": "قاعدة بيانات السكرمات",
+    "discord": "",
+    "notice": "",
+    "rulesSource": "قوانين بطولة العالم الرسمية لكود موبايل 2026"
+  },
+  "modes": [
+    { "id": "hp", "en": "Hardpoint", "ar": "نقطة متنقلة", "settings": [["SCORE", "250"], ["TIME", "600s"]], "maps": ["Summit", "Hacienda", "Combine", "Takeoff", "Arsenal"] },
+    { "id": "snd", "en": "Search & Destroy", "ar": "البحث والتدمير", "settings": [["ROUNDS", "9"], ["TIME", "120s"], ["OVERTIME", "20"]], "maps": ["Tunisia", "Firing Range", "Coastal", "Slums", "Meltdown"] },
+    { "id": "ctrl", "en": "Control", "ar": "التحكم", "settings": [["ROUNDS", "3"], ["TIME", "90s"]], "maps": ["Raid", "Standoff", "Crossroads Strike"] }
+  ],
+  "order": ["hp", "snd", "ctrl", "hp", "snd"],
+  "weapons": [
+    { "en": "SNIPER", "ar": "القناصات", "items": [{ "en": "M21 EBR" }, { "en": "NA-45" }, { "en": "SO14" }, { "en": "SVD" }, { "en": "XPR-50" }] },
+    { "en": "SHOTGUN", "ar": "الشوتقنات", "items": [{ "en": "Argus" }, { "en": "R9-0" }] },
+    { "en": "SMG", "ar": "الرشاشات الخفيفة", "items": [{ "en": "FSS Hurricane" }, { "en": "Static-HV" }, { "en": "Sten" }] },
+    { "en": "LAUNCHER", "ar": "القواذف", "items": [{ "en": "D13 Sector" }, { "en": "FHJ-18" }, { "en": "SMRS" }, { "en": "Thumper" }] },
+    { "en": "PISTOL", "ar": "المسدسات", "items": [{ "en": ".50 GS" }, { "en": "MW11" }, { "en": "Shorty" }] }
+  ],
+  "attachments": [
+    { "en": "3-Line Rifle", "items": ["EMPRESS 514MM F01 Barrel", "Bipod", "KOVALEVSKAYA S01 Stock"] },
+    { "en": ".50 GS", "items": ["Lightweight Trigger", "Match Grade Trigger"] },
+    { "en": "AS VAL", "items": ["15 Round FMJ Mag"] },
+    { "en": "BP50", "items": ["Leroy 438mm", "Recoil Booster"] },
+    { "en": "CR-56 AMAX", "items": ["M67 Ammo"] },
+    { "en": "Cronen Squall", "items": ["Semi Automatic Fire"] },
+    { "en": "Crossbow", "items": ["Thermite Bolts", "Gas Bolts", "Sticky Grenade Bolts"] },
+    { "en": "CX9", "items": ["9mm Hollow Point Rounds"] },
+    { "en": "DLQ33", "items": ["Concussion Ammo"] },
+    { "en": "DR-H", "items": ["OTM Mag"] },
+    { "en": "Hades", "items": ["Heartseeker"] },
+    { "en": "HS0405", "items": ["Thunder Rounds"] },
+    { "en": "HVK-30", "items": ["Large Caliber Mag"] },
+    { "en": "LAG 53", "items": ["13.0\" OSW Para Barrel"] },
+    { "en": "M4", "items": ["Underbarrel Launcher"] },
+    { "en": "Machine Pistol", "items": ["VDD 35MM Short Barrel"] },
+    { "en": "MG42", "items": ["KRAUSNICK 355MM Rapid", "6.5 ARISAKA 125 Round Drums", "Recoil Booster"] },
+    { "en": "Oden", "items": ["OWC Ranger Barrel", "OWC Marksman Barrel"] },
+    { "en": "QQ9", "items": ["10MM 30 Round Reload"] },
+    { "en": "RAM-7", "items": ["FORGE TAC Eclipse Barrel"] },
+    { "en": "RPD", "items": ["Infinite Ammo"] },
+    { "en": "SKS", "items": ["Tactical Foregrip A", "Granulated Grip Tape"] },
+    { "en": "Type 19", "items": ["Hi-Accuracy Sniper Ammo"] },
+    { "en": "Type 63", "items": ["Airborne Elastic Wrap Grip", "Firm Grip Tape", "16.4\" Rapid Fire Barrel", "16.4\" Titanium Barrel", "18.3\" Strike Team Barrel"] },
+    { "en": "Tundra", "items": ["26.5\" Hammer Forged Barrel", "28.2\" Tiger Team Barrel"] },
+    { "en": "USS 9", "items": ["Carbine Pro Barrel", "16.6\" Factory Carbine Barrel", "13.1\" First Responder Barrel", ".41 AE 32-Round Mags"] }
+  ],
+  "ammo": [
+    { "en": "Thermite Ammo", "ar": "ذخيرة الثرمايت", "note": "كل الأسلحة" },
+    { "en": "Dragon's Breath", "ar": "أنفاس التنين", "note": "كل الأسلحة" },
+    { "en": "Explosive Ammo", "ar": "ذخيرة متفجرة", "note": "كل الأسلحة" },
+    { "en": "Incendiary Ammo", "ar": "ذخيرة حارقة", "note": "كل الأسلحة" },
+    { "en": "Slug Ammo", "ar": "ذخيرة السلَغ", "note": "كل الشوتقنات" },
+    { "en": "Akimbo", "ar": "أكيمبو (سلاحين)", "note": "بيرك سلاح" },
+    { "en": "Disabled", "ar": "التعطيل", "note": "بيرك سلاح" }
+  ],
+  "equipment": {
+    "allowed": [
+      { "en": "LETHAL", "ar": "القنابل القاتلة", "items": [{ "en": "Frag Grenade", "ar": "قنبلة يدوية" }, { "en": "Sticky Grenade", "ar": "قنبلة لاصقة" }] },
+      { "en": "TACTICAL", "ar": "التكتيكية", "items": [{ "en": "Concussion", "ar": "ارتجاجية" }, { "en": "Flashbang", "ar": "ضوئية" }, { "en": "Smoke Grenade", "ar": "دخانية" }] }
+    ],
+    "banned": [
+      { "en": "LETHAL", "ar": "القنابل القاتلة", "items": [{ "en": "C4", "ar": "سي فور" }, { "en": "Cluster Grenade", "ar": "قنبلة عنقودية" }, { "en": "Contact Grenade", "ar": "قنبلة الاحتكاك" }, { "en": "Drill Charge", "ar": "قنبلة الحفر" }, { "en": "Molotov Cocktail", "ar": "مولوتوف" }, { "en": "Thermite", "ar": "ثرمايت حارقة" }, { "en": "Trip Mine", "ar": "لغم التعثّر" }] },
+      { "en": "TACTICAL", "ar": "التكتيكية", "items": [{ "en": "Cryo Bomb", "ar": "قنبلة التجميد" }, { "en": "Decoy Grenade", "ar": "قنبلة التمويه" }, { "en": "Douser Grenade", "ar": "قنبلة الإخماد" }, { "en": "Echo Grenade", "ar": "قنبلة الصدى" }, { "en": "Flash Charge", "ar": "الشحنة الضوئية" }, { "en": "Flash Drone", "ar": "الدرون الضوئي" }, { "en": "Gas Grenade", "ar": "قنبلة الغاز" }, { "en": "Heartbeat Sensor", "ar": "مستشعر النبض" }, { "en": "Inflatable Decoy", "ar": "الطُعم المنفوخ" }, { "en": "Stim Shot", "ar": "الحقنة المنشطة" }, { "en": "Storm Ball", "ar": "كرة العاصفة" }, { "en": "Trip Sensor", "ar": "مستشعر التعثّر" }] }
+    ]
+  },
+  "perks": [
+    { "en": "RED", "ar": "الحمراء", "color": "red", "items": [{ "en": "Martyrdom", "ar": "التضحية" }, { "en": "Overclock", "ar": "مُسرّع الشحن" }, { "en": "Pinpoint", "ar": "تحديد الموقع" }, { "en": "Restock", "ar": "إعادة التزويد" }, { "en": "Slide Stabilizers", "ar": "مثبّتات الانزلاق" }, { "en": "Tactician", "ar": "التكتيكي" }] },
+    { "en": "GREEN", "ar": "الخضراء", "color": "green", "items": [{ "en": "Quick Fix", "ar": "الإصلاح السريع" }, { "en": "Recon", "ar": "الاستطلاع" }, { "en": "Tracker", "ar": "المتعقّب" }, { "en": "Vulture", "ar": "النسر" }] },
+    { "en": "BLUE", "ar": "الزرقاء", "color": "blue", "items": [{ "en": "Alert", "ar": "الإنذار" }, { "en": "Assassin", "ar": "القاتل" }, { "en": "Engineer", "ar": "المهندس" }, { "en": "Hardline", "ar": "العزيمة" }, { "en": "High Alert", "ar": "التأهب القصوى" }, { "en": "Persistence", "ar": "المثابرة" }, { "en": "Unit Support", "ar": "دعم الوحدة" }, { "en": "Demo Expert", "ar": "خبير المتفجرات" }, { "en": "Shrapnel", "ar": "الشظايا" }] },
+    { "en": "WILDCARDS", "ar": "الوايلد كارد", "color": "silver", "items": [{ "en": "All Wildcards", "ar": "كل الوايلد كاردز ممنوعة" }] }
+  ],
+  "skills": [
+    { "en": "Annihilator", "ar": "الساحق" }, { "en": "Claw", "ar": "المخلب" }, { "en": "Death Machine", "ar": "آلة الموت" }, { "en": "Equalizer", "ar": "المعادل" }, { "en": "Gravity Spikes", "ar": "أشواك الجاذبية" }, { "en": "Gravity Vortex Gun", "ar": "مدفع دوامة الجاذبية" }, { "en": "Purifier", "ar": "المُطهّر" }, { "en": "Sparrow", "ar": "سبارو" }, { "en": "Tempest", "ar": "العاصفة" }, { "en": "War Machine", "ar": "آلة الحرب" }
+  ],
+  "streaks": [
+    { "en": "Hunter Killer Drone", "ar": "درون الصياد القاتل" }, { "en": "Predator Missile", "ar": "صاروخ بريداتور" }, { "en": "EMP Systems", "ar": "النبضة الكهرومغناطيسية" }
+  ],
+  "rules": [
+    { "t": "مهارة العميل لازم تكون مختلفة", "d": "ما يصير لاعبين من نفس الفريق يستخدمون نفس مهارة العميل بنفس الوقت. اللي يخالف يخسر فريقه الماب." },
+    { "t": "المحتوى الجديد ممنوع 21 يوم", "d": "أي سلاح أو قطعة أو مهارة أو بيرك أو سكورستريك ينزل جديد، ممنوع لمدة 21 يوم من نزوله للكل." },
+    { "t": "ترتيب المودات", "d": "نقطة متنقلة، بعدها البحث والتدمير، بعدها التحكم، وبعدها نقطة متنقلة ثم البحث والتدمير." },
+    { "t": "سجّل مبارياتك", "d": "ننصح كل لاعب يسجل مبارياته عشان يقدر يثبت أي مخالفة للإدارة." },
+    { "t": "إذا ما تدري، اسأل", "d": "أي شي مو متأكد منه، اسأل الإدارة قبل لا تستخدمه." }
+  ],
+  "board": { "title": "GIRLS", "titleAr": "أعلى اللاعبات", "moderators": "", "players": [] },
+  "builds": [],
+  "log": []
+}
