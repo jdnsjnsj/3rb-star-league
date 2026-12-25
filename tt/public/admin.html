@@ -49,6 +49,7 @@ label{display:block;font-weight:700;color:#9a9ea8;font-size:13px;margin:10px 0 4
 .login{max-width:380px;margin:12vh auto 0;text-align:center}
 .login img{width:120px}
 small.m{color:#9a9ea8}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}.mi{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;border:1px solid rgba(220,225,235,.14);background:#0b0b0d}.mi.on{border-color:rgba(91,227,143,.45)}.mt{flex:none;width:64px;height:48px;border-radius:8px;overflow:hidden;background:#151518;display:grid;place-items:center;color:#555}.mt img{width:100%;height:100%;object-fit:cover}.mx{flex:1;min-width:0}.mx b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mx small{font-size:11px}.mi label.btn{cursor:pointer}.mi .row>*{flex:none;width:auto;min-width:0}
 </style>
 </head>
 <body>
@@ -124,14 +125,49 @@ const FORMATS = {
 function setPath(key, val) { if (key.includes('.')) { const [a, b] = key.split('.'); return { key: a, value: { ...D[a], [b]: val } }; } return { key, value: val }; }
 
 /* ---------- views ---------- */
-const TABS = [['board', 'الترتيب'], ['builds', 'التركيبات'], ['content', 'القوانين والقوائم'], ['settings', 'الإعدادات']];
+const TABS = [['board', 'الترتيب'], ['builds', 'التركيبات'], ['media', 'الصور'], ['content', 'القوانين والقوائم'], ['settings', 'الإعدادات']];
 function render() {
   $('#tabs').innerHTML = TABS.map(([k, n]) => `<button class="tab ${TAB === k ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('');
   $('#view').innerHTML = V[TAB]();
   (B[TAB] || (() => {}))();
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { TAB = b.dataset.tab; render(); } });
+/* ---------- media: central image system (id → image) ---------- */
+const aslug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+const MDEF = { hero: 'hero', top: 'ghost-poster', me: 'ghost-poster', builds: 'hero', maps: 'ghost-stand', picker: 'ghost-stand', weapons: 'reaper', atts: 'reaper', equipment: 'reaper', perks: 'reaper', skills: 'ghost-stand', streaks: 'ghost-stand', rules: 'eyes' };
+const MBGN = { hero: 'الواجهة الرئيسية (Hero)', top: 'الترتيب + جانب الترتيب', me: 'حسابي', builds: 'التركيبات', maps: 'المابات', picker: 'اختيار الماب', weapons: 'الأسلحة', atts: 'القطع', equipment: 'القنابل', perks: 'البيركات', skills: 'المهارات', streaks: 'السكورستريك', rules: 'القوانين' };
+function mediaGroups() {
+  const g = [], add = (t, kind, names) => { const seen = new Set(), it = []; names.forEach(n => { const s = aslug(n); if (s && !seen.has(s)) { seen.add(s); it.push({ id: kind + ':' + s, name: n }); } }); if (it.length) g.push({ t, it }); };
+  g.push({ t: 'خلفيات الأقسام', it: Object.keys(MDEF).map(k => ({ id: 'bg:' + k, name: MBGN[k], def: '/media/' + MDEF[k] + '.webp' })) });
+  add('الأسلحة', 'w', [...D.weapons.flatMap(x => x.items.map(o => o.en)), ...D.attachments.map(a => a.en), ...D.builds.map(b => b.name)]);
+  add('القطع', 'a', [...D.attachments.flatMap(a => a.items), ...D.builds.flatMap(b => b.attachments || [])]);
+  add('الذخائر وبيركات الأسلحة', 'ammo', D.ammo.map(o => o.en));
+  add('القنابل', 'eq', [...D.equipment.banned, ...D.equipment.allowed].flatMap(x => x.items.map(o => o.en)));
+  add('البيركات', 'perk', D.perks.flatMap(x => x.items.map(o => o.en)));
+  add('مهارات العميل', 'skill', D.skills.map(o => o.en));
+  add('السكورستريك', 'streak', D.streaks.map(o => o.en));
+  add('المابات', 'map', D.modes.flatMap(m => m.maps));
+  return g;
+}
+function mediaV() {
+  const A = D.assets || {}, q = (window.MQ || '').toLowerCase(), only = window.MONLY;
+  const groups = mediaGroups().map(x => ({ ...x, it: x.it.filter(o => (!q || (o.name + ' ' + o.id).toLowerCase().includes(q)) && (!only || !A[o.id])) })).filter(x => x.it.length);
+  const total = mediaGroups().reduce((s, x) => s + x.it.length, 0), done = mediaGroups().reduce((s, x) => s + x.it.filter(o => A[o.id]).length, 0);
+  return `<div class="card"><h2>الصور (${done} / ${total})</h2><div class="help">كل عنصر له معرّف ثابت (مثل <code>map:summit</code>)، والصورة اللي ترفعها له تطلع وين ما ينعرض العنصر في الموقع. اللي ما له صورة يطلع له شكل افتراضي. الصور تتصغّر تلقائيًا قبل الرفع.</div>
+    <div class="row" style="margin-top:10px"><input id="mq" placeholder="دوّر بالاسم..." value="${esc(window.MQ || '')}" style="flex:1;min-width:180px"><label class="row" style="flex:none;gap:6px"><input type="checkbox" id="monly" style="width:auto" ${only ? 'checked' : ''}> الناقص بس</label></div></div>
+    ${groups.map(x => `<div class="card"><h2>${x.t} (${x.it.length})</h2><div class="mg">${x.it.map(o => { const u = A[o.id] || o.def || ''; return `<div class="mi${A[o.id] ? ' on' : ''}" data-aid="${esc(o.id)}"><div class="mt">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : '<span>—</span>'}</div><div class="mx"><b>${esc(o.name)}</b><small class="m" dir="ltr">${esc(o.id)}</small></div><div class="row" style="flex:none;gap:6px"><label class="btn s">${A[o.id] ? 'تغيير' : 'رفع'}<input type="file" accept="image/*" hidden></label>${A[o.id] ? '<button class="btn r s mdel">حذف</button>' : ''}</div></div>`; }).join('')}</div></div>`).join('')}`;
+}
+function mediaB() {
+  const mq = $('#mq'); mq.oninput = () => { window.MQ = mq.value; clearTimeout(window.MQT); window.MQT = setTimeout(() => { render(); const n = $('#mq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); };
+  $('#monly').onchange = e => { window.MONLY = e.target.checked; render(); };
+  document.querySelectorAll('.mi').forEach(r => {
+    const id = r.dataset.aid, inp = r.querySelector('input[type=file]');
+    inp.onchange = async () => { try { const max = id.startsWith('bg:') ? 1600 : 900; const image = await readImg(inp.files[0], max); const j = await api('asset', { id, image }); (D.assets ||= {})[id] = j.url; toast('انرفعت ✓'); render(); } catch (e) { toast(e.message, 1); } };
+    const d = r.querySelector('.mdel'); if (d) d.onclick = async () => { if (!confirm('حذف الصورة؟')) return; try { await api('asset', { id }); delete D.assets[id]; toast('انحذفت'); render(); } catch (e) { toast(e.message, 1); } };
+  });
+}
 const V = {
+  media: () => mediaV(),
   board() {
     const P = [...D.board.players].sort((a, b) => b.points - a.points);
     return `<div class="card"><h2>إضافة لاعبة</h2><div class="row"><input id="nName" placeholder="الاسم"><input id="nUid" placeholder="UID (اختياري)"><input id="nPts" type="number" placeholder="النقاط" value="0"></div><label>صورة (اختياري)</label><input id="nImg" type="file" accept="image/*"><button class="btn" id="addP" style="margin-top:10px">إضافة</button></div>
@@ -161,6 +197,7 @@ const V = {
   }
 };
 const B = {
+  media: () => mediaB(),
   board() {
     $('#addP').onclick = async () => { try { const image = await readImg($('#nImg').files[0], 400); await api('player-add', { name: $('#nName').value, uid: $('#nUid').value, points: $('#nPts').value, image }); toast('انضافت ✓'); show(); } catch (e) { toast(e.message, 1); } };
     document.querySelectorAll('.pl').forEach(r => {
