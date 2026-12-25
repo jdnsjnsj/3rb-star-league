@@ -319,6 +319,7 @@ async function checkPlayer(p) {
   } finally { inFlight.delete(p.tag); }
 }
 function schedule() {
+  if (state.finale) return;
   const now = Date.now();
   const due = Object.values(state.players)
     .filter(p => !inFlight.has(p.tag) && (p.nextCheckAt || 0) <= now)
@@ -332,6 +333,7 @@ setInterval(() => { if (dirty) { dirty = false; save(); broadcast(); } }, 2000);
 // ───────── نهاية الفترة ─────────
 let rolling = null;
 function checkWeek() {
+  if (state.finale) return;
   const wb = weekBounds();
   if (wb.id === state.week.id) return;
   if (state.week.startedAt >= wb.startedAt && state.week.startedAt < wb.endsAt) { state.week = wb; save(); broadcast(); return; }
@@ -378,6 +380,7 @@ function publicBoard() {
     players: ranking().map((p, i) => ({ r: i + 1, tag: p.tag, name: p.name, club: p.club, discord: p.discord, base: p.baseline, cur: p.current, g: p.gained, n: p.games || 0, w: p.wins || 0, l: p.losses || 0, sy: p.lastSyncAt || 0, gap: !!(p.gapAt && Date.now() - p.gapAt < DAY), bi: topBrawler(p) })),
     feed: state.feed.slice(0, 15),
     event: publicEvent(),
+    finale: state.finale || null,
     sync: syncInfo()
   };
 }
@@ -442,7 +445,7 @@ const server = http.createServer(async (req, res) => {
 
     if (url.pathname === '/api/register' && req.method === 'POST') {
       if (limited(ip)) return send(res, 429, { error: 'محاولات كثيرة، انتظر دقيقة' });
-      if (!state.registrationOpen) return send(res, 403, { error: 'التسجيل مقفل حاليًا' });
+      if (!state.registrationOpen || state.finale) return send(res, 403, { error: 'التسجيل مقفل حاليًا' });
       const b = await body(req);
       const tag = normTag(b.tag);
       if (!tag) return send(res, 400, { error: 'اكتب الهشتاق صح، مثال: #2PP0LQ8' });
@@ -473,6 +476,7 @@ const server = http.createServer(async (req, res) => {
       if (act === 'refresh') { for (const p of Object.values(state.players)) p.nextCheckAt = 0; return send(res, 200, { ok: true }); }
       if (act === 'event-start') return send(res, 200, { ok: true, event: startEvent(b) });
       if (act === 'event-stop') { state.events = state.events.slice(0, -1); save(); cache = null; broadcast(); return send(res, 200, { ok: true }); }
+      if (act === 'finale') { const h = state.history[0]; state.finale = b.on && h ? { id: h.id, players: h.players, top: h.top.slice(0, 3), at: Date.now() } : null; save(); cache = null; broadcast(); return send(res, 200, { ok: true, finale: state.finale }); }
       if (act === 'clear-history') { state.history = []; save(); return send(res, 200, { ok: true }); }
       if (act === 'export') { const lg = {}; for (const t of Object.keys(state.players)) lg[t] = getLog(t); return send(res, 200, { state, logs: lg }); }
       return send(res, 404, { error: 'أمر مو معروف' });
