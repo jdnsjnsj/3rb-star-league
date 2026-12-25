@@ -139,7 +139,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (p.startsWith('/api/me/')) {
       if (req.method !== 'POST') return send(res, 405, { error: 'method' });
-      const act = p.slice(8), b = await readBody(req, 2e4);
+      const act = p.slice(8), b = await readBody(req, 2e6);
       if (act === 'join' || act === 'login') {
         const f = pFails.get(ip);
         if (f && f.until > Date.now()) return send(res, 429, { error: 'محاولات كثيرة، جرّب بعد 10 دقايق' });
@@ -148,12 +148,13 @@ const server = http.createServer(async (req, res) => {
         if (!/^\d{4}$/.test(pin)) return send(res, 400, { error: 'الرمز السري لازم يكون 4 أرقام' });
         let pl = db.board.players.find(x => x.uid === uid);
         if (act === 'join') {
-          const name = str(b.name, 24); const av = Math.max(1, Math.min(8, Math.round(+b.av || 1)));
+          const name = str(b.name, 24); const av = Math.max(0, Math.min(8, Math.round(+b.av || 0)));
           if (name.length < 2) return send(res, 400, { error: 'اكتب اسمك في اللعبة' });
           if (pl && pl.pin) return send(res, 409, { error: 'هذا اليوزر مسجّل من قبل، سجّل دخول' });
           const salt = crypto.randomBytes(8).toString('hex');
           if (!pl) { pl = { id: id(), uid, name, points: 0, avatar: '', joined: Date.now() }; db.board.players.push(pl); }
           else pl.name = name;
+          if (b.photo && String(b.photo).length < 1.5e6) { const u = saveImage(b.photo); dropImage(pl.avatar); pl.avatar = u; }
           Object.assign(pl, { av, salt, pin: hashPin(pin, salt) });
           changed('join');
         } else {
@@ -170,7 +171,9 @@ const server = http.createServer(async (req, res) => {
       if (act === 'get') return send(res, 200, { me: meView(pl) });
       if (act === 'update') {
         if (b.name != null) { const n = str(b.name, 24); if (n.length < 2) return send(res, 400, { error: 'الاسم قصير' }); pl.name = n; }
-        if (b.av != null) pl.av = Math.max(1, Math.min(8, Math.round(+b.av || 1)));
+        if (b.photoDel) { dropImage(pl.avatar); pl.avatar = ''; }
+        if (b.photo) { if (String(b.photo).length > 1.5e6) return send(res, 400, { error: 'الصورة كبيرة' }); const u = saveImage(b.photo); dropImage(pl.avatar); pl.avatar = u; pl.av = 0; }
+        if (b.av != null) pl.av = Math.max(0, Math.min(8, Math.round(+b.av || 0)));
         changed('me'); return send(res, 200, { me: meView(pl) });
       }
       return send(res, 404, { error: 'unknown' });
