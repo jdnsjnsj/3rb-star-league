@@ -103,7 +103,6 @@ async function codmRaw(uid, country = 'IN', hop = 0) {
 async function codmMirror(uid) {
   const r = await fetch('https://callofdutymobile.vercel.app/user/' + encodeURIComponent(uid), { signal: AbortSignal.timeout(10000) });
   const d = await r.json().catch(() => ({}));
-  if (r.status === 404 || d.error === 'User not found') return null;
   if (!d.success) throw new Error('mirror');
   return { nickname: d.nickname, picUrl: d.pic, level: d.level && d.level.current, customReadableMpRank: d.rank && d.rank.multiplayerRank, customMpRankImageUrl: d.rank && d.rank.image, rating: d.rank && d.rank.rating, country: d.countryCode };
 }
