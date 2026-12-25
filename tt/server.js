@@ -74,10 +74,23 @@ function safeEq(a, b) {
 let cache = null;
 function publicData() {
   if (cache) return cache;
-  const players = [...db.board.players].sort((a, b) => (b.points - a.points) || a.name.localeCompare(b.name));
-  cache = JSON.stringify({ ...db, log: undefined, board: { ...db.board, players }, recent: db.log.slice(-30).reverse(), updated: db.updated || 0 });
+  const players = [...db.board.players].sort((a, b) => (b.points - a.points) || a.name.localeCompare(b.name)).map(({ pin, salt, ...p }) => p);
+  cache = JSON.stringify({ ...db, log: undefined, secret: undefined, board: { ...db.board, players }, recent: db.log.slice(-30).reverse(), updated: db.updated || 0 });
   return cache;
 }
+// ---------- player accounts (UID + PIN) ----------
+if (!db.secret) { db.secret = crypto.randomBytes(32).toString('hex'); save(); }
+const hashPin = (pin, salt) => crypto.scryptSync(String(pin), salt, 32).toString('hex');
+const signTok = (id, exp) => id + '.' + exp + '.' + crypto.createHmac('sha256', db.secret).update(id + '.' + exp).digest('hex').slice(0, 32);
+function playerFromTok(t) {
+  const [id, exp, sig] = String(t || '').split('.');
+  if (!id || !exp || !sig || +exp < Date.now()) return null;
+  const want = signTok(id, exp).split('.')[2];
+  if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return null;
+  return db.board.players.find(x => x.id === id) || null;
+}
+const meView = p => ({ id: p.id, uid: p.uid, name: p.name, av: p.av || 0, avatar: p.avatar || '', points: p.points });
+const pFails = new Map();
 function changed(tag) { db.updated = Date.now(); cache = null; save(); if (tag) snapshot(tag); }
 
 // ---------- validation of editable sections ----------
@@ -120,6 +133,44 @@ const server = http.createServer(async (req, res) => {
       const f = path.basename(p);
       if (!/^[a-f0-9]{12}\.(png|jpg|webp|gif)$/.test(f)) return send(res, 404, 'Not found');
       return serveFile(res, path.join(IMG, f), 'public, max-age=31536000, immutable');
+    }
+    if (p.startsWith('/api/me/')) {
+      if (req.method !== 'POST') return send(res, 405, { error: 'method' });
+      const act = p.slice(8), b = await readBody(req, 2e4);
+      if (act === 'join' || act === 'login') {
+        const f = pFails.get(ip);
+        if (f && f.until > Date.now()) return send(res, 429, { error: 'محاولات كثيرة، جرّب بعد 10 دقايق' });
+        const uid = str(b.uid, 20).replace(/\s/g, ''), pin = str(b.pin, 4);
+        if (!/^\d{5,20}$/.test(uid)) return send(res, 400, { error: 'المعرّف (UID) لازم يكون أرقام بس' });
+        if (!/^\d{4}$/.test(pin)) return send(res, 400, { error: 'الرمز السري لازم يكون 4 أرقام' });
+        let pl = db.board.players.find(x => x.uid === uid);
+        if (act === 'join') {
+          const name = str(b.name, 24); const av = Math.max(1, Math.min(8, Math.round(+b.av || 1)));
+          if (name.length < 2) return send(res, 400, { error: 'اكتب اسمك في اللعبة' });
+          if (pl && pl.pin) return send(res, 409, { error: 'هذا المعرّف مسجّل من قبل، سجّل دخول' });
+          const salt = crypto.randomBytes(8).toString('hex');
+          if (!pl) { pl = { id: id(), uid, name, points: 0, avatar: '', joined: Date.now() }; db.board.players.push(pl); }
+          else pl.name = name;
+          Object.assign(pl, { av, salt, pin: hashPin(pin, salt) });
+          changed('join');
+        } else {
+          if (!pl || !pl.pin || !crypto.timingSafeEqual(Buffer.from(hashPin(pin, pl.salt), 'hex'), Buffer.from(pl.pin, 'hex'))) {
+            const n = (f?.n || 0) + 1; pFails.set(ip, { n, until: n >= 6 ? Date.now() + 10 * 60e3 : 0 });
+            return send(res, 401, { error: 'المعرّف أو الرمز السري غلط' });
+          }
+          pFails.delete(ip);
+        }
+        return send(res, 200, { token: signTok(pl.id, Date.now() + 60 * 864e5), me: meView(pl) });
+      }
+      const pl = playerFromTok(b.token);
+      if (!pl) return send(res, 401, { error: 'سجّل دخول من جديد' });
+      if (act === 'get') return send(res, 200, { me: meView(pl) });
+      if (act === 'update') {
+        if (b.name != null) { const n = str(b.name, 24); if (n.length < 2) return send(res, 400, { error: 'الاسم قصير' }); pl.name = n; }
+        if (b.av != null) pl.av = Math.max(1, Math.min(8, Math.round(+b.av || 1)));
+        changed('me'); return send(res, 200, { me: meView(pl) });
+      }
+      return send(res, 404, { error: 'unknown' });
     }
     if (p.startsWith('/api/admin/')) {
       if (req.method !== 'POST') return send(res, 405, { error: 'method' });
