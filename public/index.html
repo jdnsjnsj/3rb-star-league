@@ -87,6 +87,27 @@ tr.flash{animation:flash 2.2s ease-out}
 .empty{padding:40px 16px;text-align:center;color:var(--mute);font-weight:800}
 .more{display:block;margin:12px auto 16px}
 [hidden]{display:none!important}
+.finw{margin-top:6px}
+.fin{position:relative;text-align:center;border:5px solid var(--edge);border-radius:24px;overflow:hidden;box-shadow:0 8px 0 var(--edge);background:radial-gradient(circle at 50% 0,#ffd21f4d,transparent 55%),linear-gradient(160deg,#1d4cc4,#0f2f8f);padding:0 16px 22px}
+.fin-bar{margin:0 -16px 18px;padding:8px 16px;background:#0006;border-bottom:3px solid var(--edge);font:400 18px "Lilita One",sans-serif;letter-spacing:2px;color:var(--y);direction:ltr}
+.fin-h{font-size:46px;color:var(--y)}
+.fin-sub{margin:8px 0 34px;color:var(--mute);font-weight:700;font-size:16px}
+.fin-pod{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:12px;align-items:end;max-width:760px;margin:0 auto}
+.fp{position:relative;background:var(--panel);border:3px solid var(--edge);border-radius:18px;box-shadow:0 6px 0 var(--edge);padding:20px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.fp1{padding-top:28px;background:linear-gradient(#ffd21f40,var(--panel) 70%);box-shadow:0 6px 0 var(--edge),0 0 26px #ffd21f66}
+.fpr{position:absolute;top:-17px;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--edge);font:400 19px "Lilita One",sans-serif;color:var(--edge)}
+.fp1 .fpr{background:var(--gold)}.fp2 .fpr{background:var(--silver)}.fp3 .fpr{background:var(--bronze)}
+.fp img{width:62px;height:62px;object-fit:contain;filter:drop-shadow(0 3px 0 var(--edge))}.fp1 img{width:84px;height:84px}
+.fpn{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fpg{font-family:"Lilita One",sans-serif;font-size:22px;color:var(--g);white-space:nowrap;display:flex;align-items:center;gap:3px;direction:ltr}.fpg .tro{width:20px;height:20px}
+.fpz{font:800 12px Cairo,sans-serif;color:var(--edge);background:var(--y);border:2px solid var(--edge);border-radius:99px;padding:1px 10px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.fin-back{margin:26px auto 0;max-width:620px;background:#0003;border:3px dashed #ffffff40;border-radius:18px;padding:14px 16px}
+.fin-back b{display:block;font:400 32px Lalezar,Cairo,sans-serif;color:var(--y)}
+.fin-back p{margin:6px 0 0;color:#e6ecff;line-height:1.7}
+.fin-n{display:block;margin-top:14px;color:var(--mute);font-weight:700}
+body.fin-on .clock,body.fin-on .stats,body.fin-on .prizes,body.fin-on #evtW,body.fin-on main.wrap{display:none!important}
+@media(max-width:560px){.fin-h{font-size:34px}.fin-pod{gap:6px}.fp{padding:18px 4px 10px}.fp img{width:44px;height:44px}.fp1 img{width:58px;height:58px}.fpg{font-size:16px}.fpg .tro{width:15px;height:15px}.fpn{font-size:13px}.fpz{font-size:10px;padding:1px 6px}}
+
 .langbtn{min-height:40px;padding:4px 14px;font:800 15px Cairo,sans-serif;background:var(--panel2);color:#fff}
 html[dir=ltr] .pl small{text-align:left}html[dir=ltr] td.n,html[dir=ltr] th.n{text-align:right}
 @media(max-width:600px){.top{position:relative}.brand{padding-inline-end:68px}.langbtn{position:absolute;top:6px;inset-inline-end:0;min-height:38px;padding:4px 12px}}
@@ -239,6 +260,20 @@ body::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3
   </section>
 </header>
 
+<section class="wrap finw" id="finW" hidden aria-labelledby="finT">
+  <div class="fin">
+    <div class="fin-bar">SEASON FINALE</div>
+    <h2 id="finT" class="fin-h stroke">🏆 ختام الدوري</h2>
+    <p class="fin-sub">مبروك للأبطال الثلاثة، وشكرًا لكل اللي شاركوا معنا</p>
+    <div class="fin-pod" id="finPod"></div>
+    <div class="fin-back">
+      <b>بنرجع قريبًا 🔥</b>
+      <p>الدوري متوقف مؤقتًا. جهزوا أنفسكم للنسخة الجاية، وتابعوا السيرفر عشان توصلكم أخبار الرجعة أول بأول.</p>
+    </div>
+    <small class="fin-n" id="finN"></small>
+  </div>
+</section>
+
 <section class="wrap evtw" id="evtW" hidden aria-labelledby="evtT">
   <div class="evt" id="evt" data-ph="lock">
     <div class="evt-bar"><span class="evt-live"></span><span id="evtState">LOCKED</span></div>
@@ -321,10 +356,22 @@ function confetti() {
 const bimg = (id, cls) => id ? `<img class="${cls}" src="img/b/${+id}.png" alt="" loading="lazy" onerror="this.remove()">` : '';
 const crown = c => `<svg viewBox="0 0 34 34"><path d="M4 26l3-16 7 7 3-11 3 11 7-7 3 16z" fill="${c}" stroke="#061650" stroke-width="3" stroke-linejoin="round"/></svg>`;
 
+let finK = '';
+function finUpdate(d) {
+  const f = d.finale, on = !!(f && f.top && f.top.length);
+  document.body.classList.toggle('fin-on', on); $('finW').hidden = !on;
+  if (!on) { finK = ''; return; }
+  const k = JSON.stringify(f); if (k === finK) return; const firstShow = !finK; finK = k;
+  const PZ = ['برو باس', 'براول باس بلس', 'براول باس'], imgs = [...document.querySelectorAll('.pz img')].map(i => i.src);
+  $('finPod').innerHTML = [1, 0, 2].map(i => { const p = f.top[i]; if (!p) return '<div></div>'; const n = i + 1; return `<div class="fp fp${n}"><span class="fpr">${n}</span>${imgs[i] ? `<img src="${imgs[i]}" alt="">` : ''}<div class="fpn"><bdi>${esc(p.name)}</bdi></div><div class="fpg">${sgn(p.gained)}${TRO}</div><div class="fpz">${PZ[i]}</div></div>`; }).join('');
+  $('finN').textContent = f.players ? fmt(f.players) + ' لاعب شاركوا في الدوري' : '';
+  if (firstShow) setTimeout(confetti, 500);
+}
 function render(d) {
   const first = !data;
   data = d; skew = d.now - Date.now();
   evtUpdate(d.event);
+  finUpdate(d);
   $('logo').textContent = d.serverName; $('logoAr').textContent = d.serverNameAr;
   const ps = d.players, total = ps.reduce((s, p) => s + Math.max(0, p.g), 0);
   $('sPlayers').textContent = fmt(ps.length);
@@ -694,6 +741,7 @@ connect();
     const EX = {
       'وضع تجريبي: هذي بيانات وهمية عشان تشوف شكل الموقع': 'Demo mode: sample data to preview the site',
       'عرب ستار': 'Arab Star', '· دوري الكؤوس الشهري': '· Monthly Trophy League',
+      '🏆 ختام الدوري': '🏆 League Finale', 'مبروك للأبطال الثلاثة، وشكرًا لكل اللي شاركوا معنا': 'Congrats to our top 3, and thanks to everyone who took part', 'بنرجع قريبًا 🔥': 'Back soon 🔥', 'الدوري متوقف مؤقتًا. جهزوا أنفسكم للنسخة الجاية، وتابعوا السيرفر عشان توصلكم أخبار الرجعة أول بأول.': 'The league is on a short break. Get ready for the next season and keep an eye on the server for news about our return.',
       'ينتهي الشهر بعد': 'Month ends in', 'جاري الاتصال': 'Connecting', 'يوم': 'Days', 'ساعة': 'Hrs', 'دقيقة': 'Min', 'ثانية': 'Sec',
       'اللاعبين': 'Players', 'كؤوس هالشهر': 'Trophies this month', 'المتصدر': 'Leader',
       'جدول الترتيب': 'Leaderboard', 'وين ترتيبي؟': 'Where am I?', 'اللاعب': 'Player', 'مباريات': 'Games', 'الحالي': 'Current', 'هالشهر': 'This month',
@@ -721,6 +769,7 @@ connect();
     const MODES = { 'جمع الجواهر': 'Gem Grab', 'براول بول': 'Brawl Ball', 'السطو': 'Heist', 'المكافأة': 'Bounty', 'الإقصاء': 'Knockout', 'المنطقة الساخنة': 'Hot Zone', 'الحصار': 'Siege', 'شو داون فردي': 'Solo Showdown', 'شو داون ثنائي': 'Duo Showdown', 'شو داون ثلاثي': 'Trio Showdown', 'الإبادة': 'Wipeout', 'الشحنة': 'Payload', 'كرة السلة': 'Basket Brawl', 'المبارزات': 'Duels', 'الصيادين': 'Hunters', 'الكرة الطائرة': 'Volley Brawl', 'الصيد الكبير': 'Big Game', 'قتال الزعيم': 'Boss Fight', 'هجوم الروبوتات': 'Robo Rumble', 'احتفظ بالكأس': 'Hold the Trophy' };
     const A = '؀-ۿ';
     const RX = [
+      [/^([\d,]+) لاعب شاركوا في الدوري$/, '$1 players took part'],
       [/^عرض المزيد \((.+)\)$/, 'Show more ($1)'],
       [/^آخر تحديث (.+)$/, 'Last update $1'],
       [/^تم! هلا (.*)، بدايتك (.+) كأس\. يلا جيب كؤوس 🔥$/, 'Done! Welcome $1, you start at $2 trophies. Go get some trophies 🔥'],
