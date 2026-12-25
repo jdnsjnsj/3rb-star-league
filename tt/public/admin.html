@@ -91,11 +91,11 @@ $('#pw').onkeydown = e => { if (e.key === 'Enter') $('#loginB').click(); };
 $('#out').onclick = async () => { try { await api('logout'); } catch {} TOK = ''; try { sessionStorage.removeItem('tt_tok'); } catch {} show(); };
 
 /* image → resized dataURL (webp) */
-function readImg(file, max = 1600) {
+function readImg(file, max = 1600, white) {
   return new Promise((ok, bad) => {
     if (!file) return ok('');
     const fr = new FileReader();
-    fr.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); let u = c.toDataURL('image/webp', .86); if (!u.startsWith('data:image/webp')) u = c.toDataURL('image/jpeg', .88); ok(u); }; im.onerror = bad; im.src = fr.result; };
+    fr.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); const ctx = c.getContext('2d'); ctx.drawImage(im, 0, 0, c.width, c.height); if (white) { const id = ctx.getImageData(0, 0, c.width, c.height), d = id.data; for (let i = 0; i < d.length; i += 4) { const l = (d[i] + d[i + 1] + d[i + 2]) / 3; d[i + 3] = Math.round(Math.max(0, Math.min(1, (250 - l) / 40)) * d[i + 3]); } ctx.putImageData(id, 0, 0); } let u = c.toDataURL('image/webp', .86); if (!u.startsWith('data:image/webp')) u = c.toDataURL(white ? 'image/png' : 'image/jpeg', .88); ok(u); }; im.onerror = bad; im.src = fr.result; };
     fr.onerror = bad; fr.readAsDataURL(file);
   });
 }
@@ -156,7 +156,8 @@ const V = {
   },
   settings() {
     const s = D.settings;
-    return `<div class="card"><h2>الإعدادات العامة</h2><div class="row"><div><label>اسم الموقع</label><input id="sN" value="${esc(s.name)}"></div><div><label>الشعار الفرعي (إنقليزي)</label><input id="sT" value="${esc(s.tagline)}"></div></div><label>الشعار الفرعي (عربي)</label><input id="sTa" value="${esc(s.taglineAr)}"><label>إعلان يظهر فوق بالرئيسية (اتركه فاضي إذا ما تبي)</label><input id="sNo" value="${esc(s.notice)}"><label>مصدر القوانين</label><input id="sSrc" value="${esc(s.rulesSource)}"><button class="btn" id="saveS" style="margin-top:12px">حفظ</button></div>`;
+    return `<div class="card"><h2>الإعدادات العامة</h2><div class="row"><div><label>اسم الموقع</label><input id="sN" value="${esc(s.name)}"></div><div><label>الشعار الفرعي (إنقليزي)</label><input id="sT" value="${esc(s.tagline)}"></div></div><label>الشعار الفرعي (عربي)</label><input id="sTa" value="${esc(s.taglineAr)}"><label>إعلان يظهر فوق بالرئيسية (اتركه فاضي إذا ما تبي)</label><input id="sNo" value="${esc(s.notice)}"><label>مصدر القوانين</label><input id="sSrc" value="${esc(s.rulesSource)}"><button class="btn" id="saveS" style="margin-top:12px">حفظ</button></div>
+      <div class="card"><h2>شعار السيرفر</h2><img src="/assets/logo.webp?${Date.now()}" alt="" style="width:130px;height:130px;object-fit:contain;background:#000;border-radius:14px;padding:6px"><label>اختر صورة الشعار</label><input id="lg" type="file" accept="image/*"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lgw" checked style="width:auto"> إزالة الخلفية البيضاء</label><button class="btn" id="saveLg" style="margin-top:10px">رفع الشعار</button></div>`;
   }
 };
 const B = {
@@ -197,6 +198,7 @@ const B = {
     };
   },
   settings() {
+    $('#saveLg').onclick = async () => { try { const f = $('#lg').files[0]; if (!f) throw new Error('اختر صورة'); const image = await readImg(f, 700, $('#lgw').checked); await api('logo', { image }); toast('تم ✓'); show(); } catch (e) { toast(e.message, 1); } };
     $('#saveS').onclick = async () => { try { await api('section', { key: 'settings', value: { ...D.settings, name: $('#sN').value, tagline: $('#sT').value, taglineAr: $('#sTa').value, notice: $('#sNo').value, rulesSource: $('#sSrc').value } }); toast('انحفظ ✓'); show(); } catch (e) { toast(e.message, 1); } };
   }
 };
