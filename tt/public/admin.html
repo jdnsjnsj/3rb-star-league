@@ -49,7 +49,7 @@ label{display:block;font-weight:700;color:#9a9ea8;font-size:13px;margin:10px 0 4
 .login{max-width:380px;margin:12vh auto 0;text-align:center}
 .login img{width:120px}
 small.m{color:#9a9ea8}
-.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}.mi{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;border:1px solid rgba(220,225,235,.14);background:#0b0b0d}.mi.on{border-color:rgba(91,227,143,.45)}.mt{flex:none;width:64px;height:48px;border-radius:8px;overflow:hidden;background:#151518;display:grid;place-items:center;color:#555}.mt img{width:100%;height:100%;object-fit:cover}.mx{flex:1;min-width:0}.mx b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mx small{font-size:11px}.mi label.btn{cursor:pointer}.mi .row>*{flex:none;width:auto;min-width:0}
+.mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}.mi{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;border:1px solid rgba(220,225,235,.14);background:#0b0b0d}.mi.on{border-color:rgba(91,227,143,.45)}.mt{flex:none;width:64px;height:48px;border-radius:8px;overflow:hidden;background:#151518;display:grid;place-items:center;color:#555}.mt img{width:100%;height:100%;object-fit:cover}.mx{flex:1;min-width:0}.mx b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mx small{font-size:11px}.mi label.btn{cursor:pointer}.mi .row>*{flex:none;width:auto;min-width:0}.btn.gv{background:linear-gradient(180deg,#6ff0a0,#2fbf6a);color:#04130a}.qk>*{flex:none;min-width:0}
 </style>
 </head>
 <body>
@@ -171,8 +171,9 @@ const V = {
   board() {
     const P = [...D.board.players].sort((a, b) => b.points - a.points);
     return `<div class="card"><h2>إضافة لاعبة</h2><div class="row"><input id="nName" placeholder="الاسم"><input id="nUid" placeholder="يوزر الديسكورد (اختياري)"><input id="nPts" type="number" placeholder="النقاط" value="0"></div><label>صورة (اختياري)</label><input id="nImg" type="file" accept="image/*"><button class="btn" id="addP" style="margin-top:10px">إضافة</button></div>
-      <div class="card"><h2>اللاعبات (${P.length})</h2><small class="m">اكتب رقم (مثل 5 أو -3) وسبب، واضغط ✓ عشان تضيف أو تنقص نقاط.</small>
-      ${P.map((p, i) => `<div class="pl" data-id="${p.id}"><span style="font:900 14px Cinzel;width:24px">${i + 1}</span><div class="av">${p.avatar ? `<img src="${esc(p.avatar)}">` : esc(p.name.charAt(0))}</div><span class="n">${esc(p.name)}${p.uid ? ` <small class="m">${esc(p.uid)}</small>` : ''}</span><span class="p">${p.points}</span><input type="number" class="d" placeholder="±"><input class="rs" placeholder="السبب (اختياري)"><button class="btn s pts">✓</button><button class="btn g s ed">تعديل</button><button class="btn r s del">حذف</button></div>`).join('') || '<p class="m">لا يوجد</p>'}</div>
+      <div class="card"><h2>إعطاء وسحب النقاط</h2>${P.length ? `<div class="row"><select id="gP">${P.map(p => `<option value="${p.id}">${esc(p.name)} — ${p.points}</option>`).join('')}</select><input id="gN" type="number" min="1" inputmode="numeric" placeholder="كم نقطة"></div><div class="row qk" style="margin-top:8px">${[1, 5, 10, 25, 50, 100].map(n => `<button class="btn g s" data-q="${n}">${n}</button>`).join('')}</div><input id="gR" placeholder="السبب (اختياري) مثل: فوز سكرم" style="margin-top:8px"><div class="row" style="margin-top:10px"><button class="btn gv" id="gGive">➕ إعطاء نقاط</button><button class="btn r" id="gTake">➖ سحب نقاط</button></div>` : '<p class="m">أضف لاعبة أول عشان تعطيها نقاط.</p>'}</div>
+      <div class="card"><h2>اللاعبات (${P.length})</h2><small class="m">أو من سطر اللاعبة: اكتب عدد النقاط، واضغط ＋ للإعطاء أو － للسحب.</small>
+      ${P.map((p, i) => `<div class="pl" data-id="${p.id}"><span style="font:900 14px Cinzel;width:24px">${i + 1}</span><div class="av">${p.avatar ? `<img src="${esc(p.avatar)}">` : esc(p.name.charAt(0))}</div><span class="n">${esc(p.name)}${p.uid ? ` <small class="m">${esc(p.uid)}</small>` : ''}</span><span class="p">${p.points}</span><input type="number" class="d" min="1" inputmode="numeric" placeholder="كم"><input class="rs" placeholder="السبب (اختياري)"><button class="btn s gv pts" title="إعطاء">＋</button><button class="btn r s ptm" title="سحب">－</button><button class="btn g s ed">تعديل</button><button class="btn r s del">حذف</button></div>`).join('') || '<p class="m">لا يوجد</p>'}</div>
       <div class="card"><h2>عنوان القسم والمشرفات</h2><div class="row"><div><label>العنوان (إنقليزي)</label><input id="bT" value="${esc(D.board.title)}"></div><div><label>العنوان (عربي)</label><input id="bTa" value="${esc(D.board.titleAr)}"></div></div><label>أسماء المشرفات</label><input id="bM" value="${esc(D.board.moderators)}"><button class="btn" id="saveMeta" style="margin-top:10px">حفظ</button></div>
       <div class="card"><h2>تصفير الموسم</h2><small class="m">يرجّع نقاط كل اللاعبات صفر (مع نسخة احتياطية تلقائية).</small><br><button class="btn r" id="reset" style="margin-top:10px">تصفير كل النقاط</button></div>`;
   },
@@ -202,7 +203,8 @@ const B = {
     $('#addP').onclick = async () => { try { const image = await readImg($('#nImg').files[0], 400); await api('player-add', { name: $('#nName').value, uid: $('#nUid').value, points: $('#nPts').value, image }); toast('انضافت ✓'); show(); } catch (e) { toast(e.message, 1); } };
     document.querySelectorAll('.pl').forEach(r => {
       const id = r.dataset.id;
-      r.querySelector('.pts').onclick = async () => { try { await api('points', { id, delta: r.querySelector('.d').value, reason: r.querySelector('.rs').value }); toast('تم ✓'); show(); } catch (e) { toast(e.message, 1); } };
+      const go = async s => { const n = Math.abs(Math.round(+r.querySelector('.d').value || 0)); if (!n) return toast('اكتب عدد النقاط', 1); try { await api('points', { id, delta: s * n, reason: r.querySelector('.rs').value }); toast(s > 0 ? `انضافت ${n} نقطة ✓` : `انسحبت ${n} نقطة ✓`); show(); } catch (e) { toast(e.message, 1); } };
+      r.querySelector('.pts').onclick = () => go(1); r.querySelector('.ptm').onclick = () => go(-1);
       r.querySelector('.del').onclick = async () => { if (!confirm('حذف اللاعبة؟')) return; try { await api('player-del', { id }); show(); } catch (e) { toast(e.message, 1); } };
       r.querySelector('.ed').onclick = async () => {
         const p = D.board.players.find(x => x.id === id);
@@ -213,6 +215,7 @@ const B = {
         if (confirm('تبي تغيّر الصورة؟')) { inp.onchange = async () => go(await readImg(inp.files[0], 400)); inp.click(); } else go('');
       };
     });
+    if ($('#gP')) { if (window.GSEL) $('#gP').value = window.GSEL; document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { $('#gN').value = b.dataset.q; }); const gg = async s => { const n = Math.abs(Math.round(+$('#gN').value || 0)); if (!n) return toast('اكتب عدد النقاط', 1); const id = $('#gP').value; try { await api('points', { id, delta: s * n, reason: $('#gR').value }); toast(s > 0 ? `انضافت ${n} نقطة ✓` : `انسحبت ${n} نقطة ✓`); window.GSEL = id; show(); } catch (e) { toast(e.message, 1); } }; $('#gGive').onclick = () => gg(1); $('#gTake').onclick = () => gg(-1); }
     $('#saveMeta').onclick = async () => { try { await api('board-meta', { title: $('#bT').value, titleAr: $('#bTa').value, moderators: $('#bM').value }); toast('انحفظ ✓'); show(); } catch (e) { toast(e.message, 1); } };
     $('#reset').onclick = async () => { if (!confirm('متأكد؟ كل النقاط بترجع صفر')) return; if (prompt('اكتب: تصفير') !== 'تصفير') return; try { await api('season-reset'); toast('تم التصفير'); show(); } catch (e) { toast(e.message, 1); } };
   },
