@@ -92,7 +92,8 @@ function playerFromTok(t) {
   if (sig.length !== want.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return null;
   return db.board.players.find(x => x.id === id) || null;
 }
-const meView = p => ({ id: p.id, uid: p.uid, name: p.name, av: p.av || 0, avatar: p.avatar || '', points: p.points });
+const meView = p => ({ id: p.id, uid: p.uid, name: p.name, av: p.av || 0, avatar: p.avatar || '', points: p.points, banner: p.banner || '', bnr: p.bnr || 0, accent: p.accent || 0, bio: p.bio || '', favW: p.favW || '', favM: p.favM || '', badges: p.badges || [] });
+const cleanBio = v => str(v, 400).replace(/(https?:\/\/|www\.)\S+/gi, '').replace(/discord(app)?\.(gg|com\/invite)\/\S+/gi, '').replace(/[\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim().slice(0, 120);
 const pFails = new Map();
 function changed(tag) { db.updated = Date.now(); cache = null; save(); if (tag) snapshot(tag); }
 
@@ -173,6 +174,13 @@ const server = http.createServer(async (req, res) => {
         if (b.name != null) { const n = str(b.name, 24); if (n.length < 2) return send(res, 400, { error: 'الاسم قصير' }); pl.name = n; }
         if (b.photoDel) { dropImage(pl.avatar); pl.avatar = ''; }
         if (b.photo) { if (String(b.photo).length > 1.5e6) return send(res, 400, { error: 'الصورة كبيرة' }); const u = saveImage(b.photo); dropImage(pl.avatar); pl.avatar = u; pl.av = 0; }
+        if (b.bannerDel) { dropImage(pl.banner); pl.banner = ''; if (!pl.bnr) pl.bnr = 0; }
+        if (b.banner) { if (String(b.banner).length > 1.5e6) return send(res, 400, { error: 'الصورة كبيرة' }); const u = saveImage(b.banner); dropImage(pl.banner); pl.banner = u; pl.bnr = 0; }
+        if (b.bnr != null) pl.bnr = Math.max(-1, Math.min(8, Math.round(+b.bnr || 0)));
+        if (b.accent != null) pl.accent = Math.max(0, Math.min(7, Math.round(+b.accent || 0)));
+        if (b.bio != null) pl.bio = cleanBio(b.bio);
+        if (b.favW != null) pl.favW = str(b.favW, 40);
+        if (b.favM != null) pl.favM = str(b.favM, 40);
         if (b.av != null) pl.av = Math.max(0, Math.min(8, Math.round(+b.av || 0)));
         changed('me'); return send(res, 200, { me: meView(pl) });
       }
@@ -224,7 +232,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (act === 'player-del') {
         const i = db.board.players.findIndex(x => x.id === b.id); if (i < 0) return send(res, 404, { error: 'غير موجودة' });
-        dropImage(db.board.players[i].avatar); db.board.players.splice(i, 1); changed('player-del'); return send(res, 200, { ok: true });
+        dropImage(db.board.players[i].avatar); dropImage(db.board.players[i].banner); db.board.players.splice(i, 1); changed('player-del'); return send(res, 200, { ok: true });
       }
       if (act === 'points') {
         const pl = db.board.players.find(x => x.id === b.id); if (!pl) return send(res, 404, { error: 'غير موجودة' });
@@ -253,6 +261,14 @@ const server = http.createServer(async (req, res) => {
         dropImage(db.builds[i].image); db.builds.splice(i, 1); changed('build-del'); return send(res, 200, { ok: true });
       }
       if (act === 'logo') { const u = saveImage(b.image); if (db.settings.logoFile) dropImage('/img/' + db.settings.logoFile); db.settings.logoFile = path.basename(u); changed('logo'); return send(res, 200, { ok: true }); }
+      if (act === 'player-profile') {
+        const pl = db.board.players.find(x => x.id === b.id); if (!pl) return send(res, 404, { error: 'غير موجودة' });
+        if (Array.isArray(b.badges)) pl.badges = b.badges.slice(0, 6).map(x => str(x, 24)).filter(Boolean);
+        if (b.clearBanner) { dropImage(pl.banner); pl.banner = ''; pl.bnr = 0; }
+        if (b.clearAvatar) { dropImage(pl.avatar); pl.avatar = ''; }
+        if (b.clearBio) pl.bio = '';
+        changed('profile'); return send(res, 200, { ok: true });
+      }
       if (act === 'asset') {
         const aid = str(b.id, 80);
         if (!/^[a-z]{1,8}:[a-z0-9-]{1,60}$/.test(aid)) return send(res, 400, { error: 'معرّف صورة غير صالح' });
