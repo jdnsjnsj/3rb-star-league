@@ -195,10 +195,12 @@ const server = http.createServer(async (req, res) => {
         const i = db.builds.findIndex(x => x.id === b.id); if (i < 0) return send(res, 404, { error: 'غير موجود' });
         dropImage(db.builds[i].image); db.builds.splice(i, 1); changed('build-del'); return send(res, 200, { ok: true });
       }
+      if (act === 'logo') { const u = saveImage(b.image); if (db.settings.logoFile) dropImage('/img/' + db.settings.logoFile); db.settings.logoFile = path.basename(u); changed('logo'); return send(res, 200, { ok: true }); }
       if (act === 'logout') { sessions.delete((req.headers.authorization || '').replace(/^Bearer /, '')); return send(res, 200, { ok: true }); }
       return send(res, 404, { error: 'unknown' });
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method');
+    if (p === '/assets/logo.webp') { const lf = db.settings.logoFile; if (lf && /^[a-f0-9]{12}\.(png|jpg|webp|gif)$/.test(lf)) return serveFile(res, path.join(IMG, lf), 'no-cache'); return serveFile(res, path.join(PUB, 'assets', 'favicon.png'), 'no-cache'); }
     if (p === '/admin' || p === '/admin/') return serveFile(res, path.join(PUB, 'admin.html'));
     const f = path.normalize(path.join(PUB, decodeURIComponent(p)));
     if (!f.startsWith(PUB)) return send(res, 403, 'no');
