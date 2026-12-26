@@ -242,6 +242,11 @@ const server = http.createServer(async (req, res) => {
         db.log = db.log.slice(-500);
         changed('points'); return send(res, 200, { ok: true, points: pl.points });
       }
+      if (act === 'log-del') {
+        const i = db.log.findIndex(l => l.at === +b.at && l.id === str(b.id, 40)); if (i < 0) return send(res, 404, { error: 'السطر غير موجود' });
+        db.log.splice(i, 1); changed('log-del'); return send(res, 200, { ok: true });
+      }
+      if (act === 'log-clear') { snapshot('before-log-clear'); db.log = []; changed('log-clear'); return send(res, 200, { ok: true }); }
       if (act === 'season-reset') {
         snapshot('before-reset');
         for (const pl of db.board.players) pl.points = 0;
